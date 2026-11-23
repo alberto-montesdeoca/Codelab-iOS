@@ -199,6 +199,18 @@ let package = Package(
   mocking frameworks.
 - Keep JSON fixtures as raw string literals (`#"""…"""#`) next to the tests that use them.
 
+### Test-driven development
+
+Work test-first, one unit at a time:
+
+1. **Red.** Write the test before the code and run it. It must fail for the expected
+   reason, such as `cannot find 'RecipeDTO' in scope` or a failed `#expect`. If SwiftPM
+   rejects a target with no sources, add the source file empty and run again.
+2. **Green.** Write the smallest production code that makes the test pass, without
+   changing the test. If the test itself is wrong (it does not compile on its own, or it
+   checks the wrong thing), stop and agree the fix before editing it.
+3. **Refactor.** Clean up with the tests green, then run them again.
+
 ### Commands
 
 ```bash
@@ -233,9 +245,12 @@ pull request.
 
 ## Current state and migration
 
-The project predates the local packages. The recipe DTOs currently live in the app target
-at `Cookbook_ios/Data/Network/` with tests in `Cookbook_iosTests/Data/Network/`. When the
-`Recipes` package is created, move them to `Packages/Recipes/Sources/RecipesData/DTOs/` and
-their tests to `Packages/Recipes/Tests/RecipesDataTests/`, then delete the empty
-`Cookbook_ios/Data` and `Cookbook_ios/Domain` folders. New domain, data, and presentation
-code goes straight into the package.
+`Packages/Recipes` exists with the `RecipesData` target only; it holds the recipe DTOs and
+their tests. `RecipesDomain`, `RecipesPresentation`, and `Packages/APIClient` arrive with
+the plans that fill them. New domain, data, and presentation code goes straight into the
+package.
+
+The app target does not link the package yet. Add it to the Xcode project (see "Local
+package manifest") when the app first injects a repository, which matches the "Wire the
+dependencies" task of the codelab practice. Until then, package tests run with
+`swift test` only.
