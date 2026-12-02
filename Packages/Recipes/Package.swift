@@ -8,9 +8,12 @@ let package = Package(
         .library(name: "RecipesDomain", targets: ["RecipesDomain"]),
         .library(name: "RecipesData", targets: ["RecipesData"]),
     ],
+    dependencies: [
+        .package(path: "../APIClient"),
+    ],
     targets: [
         .target(name: "RecipesDomain"),
-        .target(name: "RecipesData", dependencies: ["RecipesDomain"]),
-        .testTarget(name: "RecipesDataTests", dependencies: ["RecipesData", "RecipesDomain"]),
+        .target(name: "RecipesData", dependencies: ["RecipesDomain", "APIClient"]),
+        .testTarget(name: "RecipesDataTests", dependencies: ["RecipesData", "RecipesDomain", "APIClient"]),
     ]
 )
