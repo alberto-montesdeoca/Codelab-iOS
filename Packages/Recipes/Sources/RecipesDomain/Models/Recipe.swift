@@ -22,6 +22,10 @@ public struct Recipe: Identifiable, Hashable, Sendable {
     public let servings: Int?
     /// The recipe's average rating, or `nil` when it has none.
     public let rating: Double?
+    /// Whether the user marked the recipe as a favourite.
+    public let isFavorite: Bool
+    /// Whether the user created the recipe, as opposed to downloading it.
+    public let isUserCreated: Bool
 
     /// Creates a recipe from its fields.
     public init(
@@ -34,7 +38,9 @@ public struct Recipe: Identifiable, Hashable, Sendable {
         steps: [String],
         imageURL: URL?,
         servings: Int?,
-        rating: Double?
+        rating: Double?,
+        isFavorite: Bool = false,
+        isUserCreated: Bool = false
     ) {
         self.id = id
         self.title = title
@@ -46,5 +52,7 @@ public struct Recipe: Identifiable, Hashable, Sendable {
         self.imageURL = imageURL
         self.servings = servings
         self.rating = rating
+        self.isFavorite = isFavorite
+        self.isUserCreated = isUserCreated
     }
 }
