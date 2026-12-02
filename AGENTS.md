@@ -38,9 +38,11 @@ Packages/
     Package.swift
     Sources/
       RecipesDomain/               Models, repository protocols, business rules
-        Models/                    Recipe, RecipeID, Cuisine, Difficulty, RecipeDraft, RecipeSamples
+        Models/                    Recipe, RecipeID, Cuisine, Difficulty, RecipeDraft, CookbookStats,
+                                   RecipeSamples
         Repositories/              RecipesRepository, InMemoryRecipesRepository, RecipesError,
                                    RecipeSettings
+        Validation/                RecipeValidation, RecipeValidationIssue
       RecipesData/                 DTOs, remote data source, SwiftData store, mappers, repository impl
         DataSources/               RecipesRemoteDataSource, UserDefaultsRecipeSettings
         DTOs/                      RecipeDTO, RecipesPageDTO
@@ -252,7 +254,9 @@ pull request.
 targets plus tests:
 
 - `RecipesDomain`: the models, `RecipesRepository`, `InMemoryRecipesRepository`,
-  `RecipesError`, `RecipeDraft`, `RecipeSettings`, and `RecipeSamples`.
+  `RecipesError`, `RecipeDraft`, `RecipeSettings`, and `RecipeSamples`, plus the domain
+  logic: `RecipeDraft.validation` (typed `RecipeValidation` issues), `CookbookStats` (the
+  header figures), and `add` throwing `RecipesError.invalidDraft` for an invalid draft.
 - `RecipesData`: the remote data source, DTOs, `RecipeMapper`, `RecipeEntityMapper`, the SwiftData schema, store,
   and container factory, `DefaultRecipesRepository`, `RecipesErrorMapper`, and
   `UserDefaultsRecipeSettings`.
