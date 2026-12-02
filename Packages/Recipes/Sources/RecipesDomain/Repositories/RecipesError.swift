@@ -8,4 +8,6 @@ public enum RecipesError: Error, Equatable, Sendable {
     case invalidData
     /// Saving to or reading from local storage failed.
     case storage
+    /// The draft breaks a validation rule, so nothing was saved.
+    case invalidDraft
 }

@@ -9,5 +9,7 @@ public protocol RecipesRepository: Sendable {
     /// Marks the recipe as a favourite or not.
     func setFavorite(_ isFavorite: Bool, for id: RecipeID) async throws
     /// Inserts a user recipe with the next negative id and the cuisine `Other`.
+    ///
+    /// Throws `RecipesError.invalidDraft` when the draft fails validation.
     func add(_ draft: RecipeDraft) async throws -> Recipe
 }
