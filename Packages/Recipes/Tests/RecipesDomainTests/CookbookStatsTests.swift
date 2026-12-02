@@ -25,6 +25,16 @@ struct CookbookStatsTests {
         #expect(stats.favoriteCount == 1)
         #expect(stats.averageMinutes == 30)
     }
+
+    @Test
+    func keepsTheFractionOfTheAverage() {
+        let stats = CookbookStats(recipes: [
+            makeRecipe(id: 1, minutes: 10),
+            makeRecipe(id: 2, minutes: 15),
+        ])
+
+        #expect(stats.averageMinutes == 12.5)
+    }
 }
 
 private func makeRecipe(id: Int, minutes: Int, isFavorite: Bool = false) -> Recipe {

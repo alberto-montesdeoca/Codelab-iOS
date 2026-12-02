@@ -49,6 +49,18 @@ public struct RecipeDraft: Hashable, Sendable {
 
         return issues.isEmpty ? .valid : .invalid(issues)
     }
+
+    /// The draft as it is stored: the title trimmed and the blank ingredients dropped.
+    ///
+    /// Ingredients are trimmed too. Validation judges the trimmed values, so repositories save these.
+    public var normalized: RecipeDraft {
+        RecipeDraft(
+            title: title.trimmed,
+            minutes: minutes,
+            difficulty: difficulty,
+            ingredients: ingredients.map(\.trimmed).filter { !$0.isEmpty }
+        )
+    }
 }
 
 extension String {

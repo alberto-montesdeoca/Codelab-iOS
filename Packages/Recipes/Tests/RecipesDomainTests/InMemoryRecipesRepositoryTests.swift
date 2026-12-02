@@ -77,6 +77,22 @@ struct InMemoryRecipesRepositoryTests {
     }
 
     @Test
+    func addStoresTheTrimmedTitleAndNonBlankIngredients() async throws {
+        let repository = InMemoryRecipesRepository(recipes: [])
+        let draft = RecipeDraft(
+            title: "  Toast  ",
+            minutes: 5,
+            difficulty: .easy,
+            ingredients: ["", "Flour"]
+        )
+
+        let added = try await repository.add(draft)
+
+        #expect(added.title == "Toast")
+        #expect(added.ingredients == ["Flour"])
+    }
+
+    @Test
     func rejectsInvalidDraft() async throws {
         let repository = InMemoryRecipesRepository(recipes: [makeRecipe(id: 1, title: "Pizza")])
         let draft = RecipeDraft(title: "  ", minutes: 5, difficulty: .easy, ingredients: ["Bread"])

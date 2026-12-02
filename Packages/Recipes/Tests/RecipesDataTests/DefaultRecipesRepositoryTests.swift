@@ -111,6 +111,23 @@ struct DefaultRecipesRepositoryTests {
     }
 
     @Test
+    func addStoresTheTrimmedTitleAndNonBlankIngredients() async throws {
+        let repository = try makeRepository(server: StubServer(total: 0))
+        let draft = RecipeDraft(
+            title: "  Toast  ",
+            minutes: 5,
+            difficulty: .easy,
+            ingredients: ["", "Flour"]
+        )
+
+        let added = try await repository.add(draft)
+
+        #expect(added.title == "Toast")
+        #expect(added.ingredients == ["Flour"])
+        #expect(try await repository.recipe(id: added.id) == added)
+    }
+
+    @Test
     func rejectsInvalidDraft() async throws {
         let repository = try makeRepository(server: StubServer(total: 0))
         let draft = RecipeDraft(title: "  ", minutes: 5, difficulty: .easy, ingredients: ["Bread"])

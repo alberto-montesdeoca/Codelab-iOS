@@ -87,7 +87,7 @@ public struct DefaultRecipesRepository: RecipesRepository {
 
     public func add(_ draft: RecipeDraft) async throws -> Recipe {
         guard draft.validation == .valid else { throw RecipesError.invalidDraft }
-        return try await store.addUserRecipe(draft)
+        return try await store.addUserRecipe(draft.normalized)
     }
 
     private func fetchAllPages() async throws -> [RecipeDTO] {

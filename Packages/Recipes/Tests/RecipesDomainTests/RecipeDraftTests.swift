@@ -56,6 +56,18 @@ struct RecipeDraftTests {
     }
 
     @Test
+    func normalizedTrimsTheTitleAndDropsBlankIngredients() {
+        let draft = makeDraft(title: "  Toast \n", ingredients: ["", " Flour ", "  "])
+
+        let normalized = draft.normalized
+
+        #expect(normalized.title == "Toast")
+        #expect(normalized.ingredients == ["Flour"])
+        #expect(normalized.minutes == draft.minutes)
+        #expect(normalized.difficulty == draft.difficulty)
+    }
+
+    @Test
     func aBlankTitleWithEveryOtherRuleBrokenReportsThreeIssues() {
         let draft = makeDraft(title: "  ", minutes: nil, ingredients: [])
 
