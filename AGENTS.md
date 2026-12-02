@@ -113,7 +113,7 @@ let package = Package(
             swiftSettings: [.defaultIsolation(MainActor.self)]
         ),
         .testTarget(name: "RecipesDomainTests", dependencies: ["RecipesDomain"]),
-        .testTarget(name: "RecipesDataTests", dependencies: ["RecipesData"]),
+        .testTarget(name: "RecipesDataTests", dependencies: ["RecipesData", "RecipesDomain"]),
         .testTarget(name: "RecipesPresentationTests", dependencies: ["RecipesPresentation"]),
     ]
 )
@@ -189,8 +189,9 @@ let package = Package(
 
 ## Testing
 
-- Every model, DTO, mapper, repository, and view model gets a test file in the matching
-  test target.
+- Every DTO, mapper, repository, and view model gets a test file in the matching test
+  target, and so does any model with logic of its own. Plain value types need none: their
+  tests would only re-check synthesized conformances.
 - Use Swift Testing: `@Suite`, `@Test`, `#expect`, `#require`, parameterized tests with
   `arguments:`. Give parameterized cases readable labels (`CustomTestStringConvertible`).
 - Failure tests check the exact error, not only its type: capture the value returned by
@@ -245,10 +246,11 @@ pull request.
 
 ## Current state and migration
 
-`Packages/Recipes` exists with the `RecipesData` target only; it holds the recipe DTOs and
-their tests. `RecipesDomain`, `RecipesPresentation`, and `Packages/APIClient` arrive with
-the plans that fill them. New domain, data, and presentation code goes straight into the
-package.
+`Packages/Recipes` holds two targets: `RecipesDomain` (the recipe models) and `RecipesData`
+(the recipe DTOs and `RecipeMapper`, with their tests in `RecipesDataTests`).
+`RecipesPresentation` and `Packages/APIClient` arrive with the plans that fill them, and
+`RecipesDomainTests` arrives when a domain type gains logic of its own. New domain, data,
+and presentation code goes straight into the package.
 
 The app target does not link the package yet. Add it to the Xcode project (see "Local
 package manifest") when the app first injects a repository, which matches the "Wire the
