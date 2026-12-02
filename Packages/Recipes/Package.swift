@@ -21,6 +21,7 @@ let package = Package(
             swiftSettings: [.defaultIsolation(MainActor.self)]
         ),
         .testTarget(name: "RecipesDomainTests", dependencies: ["RecipesDomain"]),
+        .testTarget(name: "RecipesPresentationTests", dependencies: ["RecipesPresentation", "RecipesDomain"]),
         .testTarget(name: "RecipesDataTests", dependencies: ["RecipesData", "RecipesDomain", "APIClient"]),
     ]
 )
