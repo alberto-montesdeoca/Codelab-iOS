@@ -10,6 +10,7 @@ struct RecipeListContentView: View {
     let onToggleFavorite: (Recipe) -> Void
     let onSetFavoritesOnly: (Bool) -> Void
     let onDismissBanner: () -> Void
+    let onAdd: () -> Void
 
     var body: some View {
         Group {
@@ -29,6 +30,11 @@ struct RecipeListContentView: View {
             }
         }
         .navigationTitle("Recipes")
+        .toolbar {
+            ToolbarItem(placement: .primaryAction) {
+                Button("Add recipe", systemImage: "plus", action: onAdd)
+            }
+        }
     }
 
     private func list(_ content: RecipeListContent) -> some View {
@@ -122,7 +128,8 @@ private func previewScreen(_ state: RecipeListState) -> some View {
             onRefresh: {},
             onToggleFavorite: { _ in },
             onSetFavoritesOnly: { _ in },
-            onDismissBanner: {}
+            onDismissBanner: {},
+            onAdd: {}
         )
     }
 }

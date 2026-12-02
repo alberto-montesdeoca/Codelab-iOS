@@ -18,7 +18,7 @@ public struct RecipesRootView: View {
 
     public var body: some View {
         NavigationSplitView {
-            RecipeListView(viewModel: listViewModel)
+            RecipeListView(viewModel: listViewModel, repository: repository)
         } detail: {
             if let id = listViewModel.selection {
                 RecipeDetailView(id: id, repository: repository)
