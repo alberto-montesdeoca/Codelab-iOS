@@ -14,6 +14,7 @@ let package = Package(
     targets: [
         .target(name: "RecipesDomain"),
         .target(name: "RecipesData", dependencies: ["RecipesDomain", "APIClient"]),
+        .testTarget(name: "RecipesDomainTests", dependencies: ["RecipesDomain"]),
         .testTarget(name: "RecipesDataTests", dependencies: ["RecipesData", "RecipesDomain", "APIClient"]),
     ]
 )

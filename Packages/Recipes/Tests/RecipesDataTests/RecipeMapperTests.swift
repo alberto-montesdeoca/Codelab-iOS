@@ -52,9 +52,48 @@ import Testing
 
         #expect(recipe.imageURL == nil)
     }
+
+    @Test(arguments: [
+        InvalidRowCase(label: "empty name", name: "", prep: 20, cook: 15),
+        InvalidRowCase(label: "whitespace name", name: "  \n ", prep: 20, cook: 15),
+        InvalidRowCase(label: "negative prep", name: "Soup", prep: -1, cook: 15),
+        InvalidRowCase(label: "negative cook", name: "Soup", prep: 20, cook: -5),
+    ])
+    func dropsInvalidRows(_ testCase: InvalidRowCase) {
+        let dto = makeDTO(name: testCase.name, prep: testCase.prep, cook: testCase.cook)
+
+        #expect(RecipeMapper.isValid(dto) == false)
+    }
+
+    @Test func keepsZeroMinutes() {
+        #expect(RecipeMapper.isValid(makeDTO(prep: 0, cook: 0)))
+    }
+
+    @Test func mapPageKeepsValidRowsAndCountsDroppedOnes() {
+        let dtos = [
+            makeDTO(id: 1),
+            makeDTO(id: 2, name: " "),
+            makeDTO(id: 3),
+            makeDTO(id: 4, prep: -3),
+        ]
+
+        let result = RecipeMapper.mapValid(dtos)
+
+        #expect(result.recipes.map(\.id.rawValue) == [1, 3])
+        #expect(result.droppedCount == 2)
+    }
 }
 
 extension RecipeMapperTests {
+    struct InvalidRowCase: Sendable, CustomTestStringConvertible {
+        let label: String
+        let name: String
+        let prep: Int
+        let cook: Int
+
+        var testDescription: String { label }
+    }
+
     struct DifficultyCase: Sendable, CustomTestStringConvertible {
         let raw: String
         let expected: Difficulty?
@@ -66,15 +105,19 @@ extension RecipeMapperTests {
 }
 
 private func makeDTO(
+    id: Int = 1,
+    name: String = "Classic Margherita Pizza",
+    prep: Int = 20,
+    cook: Int = 15,
     difficulty: String = "Easy",
     image: String = "https://cdn.dummyjson.com/recipe-images/1.webp"
 ) -> RecipeDTO {
     RecipeDTO(
-        id: 1,
-        name: "Classic Margherita Pizza",
+        id: id,
+        name: name,
         image: image,
-        prepTimeMinutes: 20,
-        cookTimeMinutes: 15,
+        prepTimeMinutes: prep,
+        cookTimeMinutes: cook,
         servings: 4,
         difficulty: difficulty,
         cuisine: "Italian",
