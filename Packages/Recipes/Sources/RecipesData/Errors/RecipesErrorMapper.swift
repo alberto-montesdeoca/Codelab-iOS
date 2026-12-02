@@ -2,7 +2,7 @@ import APIClient
 import Foundation
 import RecipesDomain
 
-extension RecipesError {
+enum RecipesErrorMapper {
     /// Translates a transport or decoding failure into a domain error.
     ///
     /// - A `RecipesError` comes out unchanged.
@@ -10,18 +10,18 @@ extension RecipesError {
     ///   not allowed, timeout, cannot connect, cannot find host, DNS failure) map to `.offline`.
     /// - Any other `URLError`, other `APIError` cases and any unrecognised error map to `.server`.
     /// - `DecodingError` maps to `.invalidData`.
-    init(translating error: any Error) {
+    static func map(_ error: any Error) -> RecipesError {
         switch error {
         case let error as RecipesError:
-            self = error
+            error
         case let error as APIError:
-            self = error == .offline ? .offline : .server
+            error == .offline ? .offline : .server
         case is DecodingError:
-            self = .invalidData
+            .invalidData
         case let error as URLError:
-            self = Self.offlineURLErrorCodes.contains(error.code) ? .offline : .server
+            Self.offlineURLErrorCodes.contains(error.code) ? .offline : .server
         default:
-            self = .server
+            .server
         }
     }
 

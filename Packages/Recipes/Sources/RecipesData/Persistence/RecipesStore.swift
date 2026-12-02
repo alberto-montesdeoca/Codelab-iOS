@@ -38,7 +38,7 @@ actor RecipesStore {
             let rawID = id.rawValue
             var descriptor = FetchDescriptor<RecipeEntity>(predicate: #Predicate { $0.id == rawID })
             descriptor.fetchLimit = 1
-            return try modelContext.fetch(descriptor).first?.domainRecipe
+            return try modelContext.fetch(descriptor).first.map(RecipeEntityMapper.recipe(from:))
         }
     }
 
@@ -54,9 +54,9 @@ actor RecipesStore {
             for recipe in recipes {
                 let cuisine = cuisine(named: recipe.cuisine.name, in: &cuisines)
                 if let entity = existing[recipe.id.rawValue] {
-                    if !entity.isUserCreated { entity.update(from: recipe, cuisine: cuisine) }
+                    if !entity.isUserCreated { RecipeEntityMapper.update(entity, from: recipe, cuisine: cuisine) }
                 } else {
-                    let entity = RecipeEntity(recipe, cuisine: cuisine)
+                    let entity = RecipeEntityMapper.entity(from: recipe, cuisine: cuisine)
                     modelContext.insert(entity)
                     existing[recipe.id.rawValue] = entity
                 }
@@ -85,7 +85,7 @@ actor RecipesStore {
             let entity = RecipeEntity(
                 id: min(ids.min() ?? 0, 0) - 1,
                 title: draft.title,
-                cuisine: cuisine(named: otherCuisineName, in: &cuisines),
+                cuisine: cuisine(named: RecipeEntityMapper.otherCuisineName, in: &cuisines),
                 totalMinutes: draft.minutes ?? 0,
                 difficulty: draft.difficulty.rawValue,
                 ingredients: draft.ingredients,
@@ -98,7 +98,7 @@ actor RecipesStore {
             )
             modelContext.insert(entity)
             try commit()
-            return entity.domainRecipe
+            return RecipeEntityMapper.recipe(from: entity)
         }
     }
 
@@ -109,7 +109,7 @@ actor RecipesStore {
     private func sortedRecipes() throws -> [Recipe] {
         try storage {
             let descriptor = FetchDescriptor<RecipeEntity>(sortBy: [SortDescriptor(\.title), SortDescriptor(\.id)])
-            return try modelContext.fetch(descriptor).map(\.domainRecipe)
+            return try modelContext.fetch(descriptor).map(RecipeEntityMapper.recipe(from:))
         }
     }
 

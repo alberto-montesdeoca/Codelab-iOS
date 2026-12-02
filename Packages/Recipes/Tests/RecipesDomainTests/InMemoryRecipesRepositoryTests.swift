@@ -89,7 +89,7 @@ struct InMemoryRecipesRepositoryTests {
 
     @Test
     func samplesAreNotEmptyAndHaveUniqueIDs() {
-        #expect(!Recipe.samples.isEmpty)
-        #expect(Set(Recipe.samples.map(\.id)).count == Recipe.samples.count)
+        #expect(!RecipeSamples.all.isEmpty)
+        #expect(Set(RecipeSamples.all.map(\.id)).count == RecipeSamples.all.count)
     }
 }

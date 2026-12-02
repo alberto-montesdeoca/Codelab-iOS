@@ -8,7 +8,7 @@ public actor InMemoryRecipesRepository: RecipesRepository {
     private var continuations: [UUID: AsyncStream<[Recipe]>.Continuation] = [:]
 
     /// Creates a repository holding `recipes`.
-    public init(recipes: [Recipe] = Recipe.samples) {
+    public init(recipes: [Recipe] = RecipeSamples.all) {
         storage = Dictionary(recipes.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
     }
 

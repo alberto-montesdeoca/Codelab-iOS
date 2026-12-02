@@ -38,16 +38,16 @@ Packages/
     Package.swift
     Sources/
       RecipesDomain/               Models, repository protocols, business rules
-        Models/                    Recipe, RecipeID, Cuisine, Difficulty, RecipeDraft, Recipe+Samples
+        Models/                    Recipe, RecipeID, Cuisine, Difficulty, RecipeDraft, RecipeSamples
         Repositories/              RecipesRepository, InMemoryRecipesRepository, RecipesError,
                                    RecipeSettings
       RecipesData/                 DTOs, remote data source, SwiftData store, mappers, repository impl
         DataSources/               RecipesRemoteDataSource, UserDefaultsRecipeSettings
         DTOs/                      RecipeDTO, RecipesPageDTO
-        Errors/                    RecipesError+Translation
+        Errors/                    RecipesErrorMapper
         Mappers/                   RecipeMapper
-        Persistence/               RecipesSchemaV1, RecipesStore, RecipesContainer, RecipeEntity+Domain
-        Repositories/              DefaultRecipesRepository (+Live factory)
+        Persistence/               RecipesSchemaV1, RecipesStore, RecipesContainer, RecipeEntityMapper
+        Repositories/              DefaultRecipesRepository (with its live factory)
       RecipesPresentation/         SwiftUI views and view models
         RecipeList/RecipeListView.swift
         RecipeList/RecipeListViewModel.swift
@@ -252,9 +252,9 @@ pull request.
 targets plus tests:
 
 - `RecipesDomain`: the models, `RecipesRepository`, `InMemoryRecipesRepository`,
-  `RecipesError`, `RecipeDraft`, `RecipeSettings`, and `Recipe+Samples`.
-- `RecipesData`: the remote data source, DTOs, `RecipeMapper`, the SwiftData schema, store,
-  and container factory, `DefaultRecipesRepository`, error translation, and
+  `RecipesError`, `RecipeDraft`, `RecipeSettings`, and `RecipeSamples`.
+- `RecipesData`: the remote data source, DTOs, `RecipeMapper`, `RecipeEntityMapper`, the SwiftData schema, store,
+  and container factory, `DefaultRecipesRepository`, `RecipesErrorMapper`, and
   `UserDefaultsRecipeSettings`.
 - `RecipesDomainTests` and `RecipesDataTests` cover them.
 

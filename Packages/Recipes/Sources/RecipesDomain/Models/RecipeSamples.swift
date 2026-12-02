@@ -1,8 +1,9 @@
 import Foundation
 
-extension Recipe {
-    /// A small fixed set of recipes for previews, tests, and the UI-test seed.
-    public static let samples: [Recipe] = [
+/// A small fixed set of recipes for previews, tests, and the UI-test seed.
+public enum RecipeSamples {
+    /// The sample recipes, in display order.
+    public static let all: [Recipe] = [
         Recipe(
             id: RecipeID(rawValue: 1),
             title: "Classic Margherita Pizza",

@@ -4,7 +4,7 @@ import Testing
 import RecipesDomain
 @testable import RecipesData
 
-@Suite struct RecipesErrorTranslationTests {
+@Suite struct RecipesErrorMapperTests {
     struct Case: CustomTestStringConvertible, Sendable {
         let label: String
         let error: any Error
@@ -31,12 +31,12 @@ import RecipesDomain
 
     @Test(arguments: cases)
     func translatesToTheExpectedDomainError(_ testCase: Case) {
-        #expect(RecipesError(translating: testCase.error) == testCase.expected)
+        #expect(RecipesErrorMapper.map(testCase.error) == testCase.expected)
     }
 
     @Test func malformedJSONBecomesInvalidData() async throws {
         let context = DecodingError.Context(codingPath: [], debugDescription: "malformed")
-        #expect(RecipesError(translating: DecodingError.dataCorrupted(context)) == .invalidData)
+        #expect(RecipesErrorMapper.map(DecodingError.dataCorrupted(context)) == .invalidData)
     }
 }
 
