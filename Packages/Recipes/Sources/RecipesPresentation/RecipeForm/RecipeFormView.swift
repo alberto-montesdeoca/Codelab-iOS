@@ -8,6 +8,9 @@ struct RecipeFormView: View {
     let onSaved: () -> Void
 
     @FocusState private var focus: RecipeFormField?
+    @AccessibilityFocusState private var screenReaderFocus: RecipeFormField?
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @ScaledMetric(relativeTo: .body) private var editorMinHeight = 120
 
     var body: some View {
         NavigationStack {
@@ -15,6 +18,7 @@ struct RecipeFormView: View {
                 Section("Title") {
                     TextField("Title", text: $viewModel.title)
                         .focused($focus, equals: .title)
+                        .accessibilityFocused($screenReaderFocus, equals: .title)
                     issueText(for: .title)
                 }
                 Section("Time") {
@@ -23,25 +27,27 @@ struct RecipeFormView: View {
                         .keyboardType(.numberPad)
                         #endif
                         .focused($focus, equals: .minutes)
+                        .accessibilityFocused($screenReaderFocus, equals: .minutes)
                     issueText(for: .minutes)
                 }
                 Section("Difficulty") {
-                    Picker("Difficulty", selection: $viewModel.difficulty) {
-                        Text("Easy").tag(Difficulty.easy)
-                        Text("Medium").tag(Difficulty.medium)
-                        Text("Hard").tag(Difficulty.hard)
-                    }
-                    .pickerStyle(.segmented)
+                    difficultyPicker
                 }
                 Section("Ingredients, one per line") {
                     TextEditor(text: $viewModel.ingredientsText)
-                        .frame(minHeight: 120)
+                        .frame(minHeight: editorMinHeight)
+                        .accessibilityLabel("Ingredients")
                         .focused($focus, equals: .ingredients)
+                        .accessibilityFocused($screenReaderFocus, equals: .ingredients)
                     issueText(for: .ingredients)
                 }
                 if let error = viewModel.saveError {
                     Section {
-                        Text(error.message).foregroundStyle(.red)
+                        Label {
+                            Text(error.message)
+                        } icon: {
+                            Image(systemName: "exclamationmark.triangle")
+                        }
                     }
                 }
             }
@@ -65,19 +71,39 @@ struct RecipeFormView: View {
 
     private func save() async {
         await viewModel.save()
-        if viewModel.savedRecipe != nil {
+        if let recipe = viewModel.savedRecipe {
+            AccessibilityNotification.Announcement("Saved \(recipe.title)").post()
             onSaved()
         } else {
             focus = viewModel.firstInvalidField
+            screenReaderFocus = viewModel.firstInvalidField
+        }
+    }
+
+    /// Segmented controls cut "Medium" off at accessibility sizes, so those sizes get a menu.
+    @ViewBuilder
+    private var difficultyPicker: some View {
+        let picker = Picker("Difficulty", selection: $viewModel.difficulty) {
+            Text("Easy").tag(Difficulty.easy)
+            Text("Medium").tag(Difficulty.medium)
+            Text("Hard").tag(Difficulty.hard)
+        }
+        if dynamicTypeSize.isAccessibilitySize {
+            picker.pickerStyle(.menu)
+        } else {
+            picker.pickerStyle(.segmented)
         }
     }
 
     @ViewBuilder
     private func issueText(for field: RecipeFormField) -> some View {
         ForEach(viewModel.issues(for: field), id: \.self) { issue in
-            Text(issue.message)
-                .font(.footnote)
-                .foregroundStyle(.red)
+            Label {
+                Text(issue.message)
+            } icon: {
+                Image(systemName: "exclamationmark.circle")
+            }
+            .font(.footnote)
         }
     }
 }

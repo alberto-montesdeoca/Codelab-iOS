@@ -35,6 +35,20 @@ struct RecipeListContentView: View {
                 Button("Add recipe", systemImage: "plus", action: onAdd)
             }
         }
+        .onChange(of: refreshFailure) { _, failure in
+            if failure != nil {
+                AccessibilityNotification.Announcement("Couldn't refresh recipes").post()
+            }
+        }
+    }
+
+    /// The error of a failed load or refresh, so a screen-reader user hears it as it appears.
+    private var refreshFailure: RecipesError? {
+        switch state {
+        case .failed(let error): error
+        case .content(let content): content.refreshError
+        case .loading: nil
+        }
     }
 
     private func list(_ content: RecipeListContent) -> some View {
@@ -48,13 +62,7 @@ struct RecipeListContentView: View {
             }
             if let error = content.refreshError {
                 Section {
-                    HStack {
-                        Text(error.message)
-                        Spacer()
-                        Button("Dismiss", action: onDismissBanner)
-                            .buttonStyle(.borderless)
-                    }
-                    .foregroundStyle(.red)
+                    RefreshBannerView(error: error, onDismiss: onDismissBanner)
                 }
             }
             if content.recipes.isEmpty {
@@ -73,15 +81,44 @@ struct RecipeListContentView: View {
     }
 }
 
+/// The refresh error with a Dismiss button. The icon, not only the text colour, marks it as an error.
+private struct RefreshBannerView: View {
+    let error: RecipesError
+    let onDismiss: () -> Void
+
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    var body: some View {
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
+            : AnyLayout(HStackLayout())
+        layout {
+            Label {
+                Text(error.message)
+            } icon: {
+                Image(systemName: "exclamationmark.triangle")
+            }
+            if !dynamicTypeSize.isAccessibilitySize { Spacer() }
+            Button("Dismiss", action: onDismiss)
+                .buttonStyle(.borderless)
+        }
+    }
+}
+
 private struct StatsHeaderView: View {
     let stats: CookbookStats
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
     var body: some View {
-        HStack {
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
+            : AnyLayout(HStackLayout())
+        layout {
             stat("\(stats.totalRecipes)", "Recipes")
-            Spacer()
+            if !dynamicTypeSize.isAccessibilitySize { Spacer() }
             stat("\(stats.favoriteCount)", "Favourites")
-            Spacer()
+            if !dynamicTypeSize.isAccessibilitySize { Spacer() }
             stat(stats.averageMinutes.formatted(.number.precision(.fractionLength(0))), "Avg. minutes")
         }
     }

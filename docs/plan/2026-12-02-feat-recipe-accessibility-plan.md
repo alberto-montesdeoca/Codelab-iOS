@@ -76,7 +76,7 @@ codelab requires "add a recipe using only the screen reader".
 
 ### Phase 2: Scale, announce, and move focus
 
-- **Status:** Not started
+- **Status:** Done
 - **Scope:** Stack the row at accessibility sizes, post the two announcements, and move focus to `firstInvalidField` (created and tested in the presentation plan) after a failed Save.
 - **Files touched:** `Packages/Recipes/Sources/RecipesPresentation/RecipeList/RecipeRowView.swift`, `Packages/Recipes/Sources/RecipesPresentation/RecipeList/RecipeListContentView.swift`, `Packages/Recipes/Sources/RecipesPresentation/RecipeForm/RecipeFormView.swift`, `AGENTS.md`
 - **Acceptance criteria:** A failed Save moves focus to the field `firstInvalidField` names; no screen cuts text at the largest size; a recipe can be added with the screen reader alone; `AGENTS.md` notes the accessibility rules.
