@@ -174,6 +174,18 @@ let package = Package(
 - Views render `state` and forward user intents to view model methods. Views hold no
   business logic and never call a repository directly.
 - Provide `#Preview`s backed by an in-memory fake repository.
+- Accessibility rules for every view:
+  - Combine the text of a row into one element (`.accessibilityElement(children: .combine)`); an
+    icon-only button gets an explicit label and, for a toggle, `accessibilityValue` and `.isToggle`.
+  - Section titles carry `.isHeader`; decorative images use `.accessibilityHidden(true)`.
+  - Text uses system text styles only, never `.font(.system(size:))`. Branch on
+    `dynamicTypeSize.isAccessibilitySize` to stack a layout vertically, and use `@ScaledMetric`
+    for sizes that must grow with text.
+  - Use system colors and semantic styles (`.red`, `.secondary`), never a hard-coded RGB or hex colour.
+    Errors carry an icon as well as `.red`, so colour is not the only signal.
+  - Post `AccessibilityNotification.Announcement(...).post()` for results the user cannot see
+    (a saved recipe, a failed refresh). Move focus after a failed Save with
+    `@AccessibilityFocusState` next to `@FocusState`.
 
 ### App (`Cookbook_ios`)
 

@@ -47,15 +47,19 @@ private struct RecipeDetailContentView: View {
                     LabeledContent("Servings", value: "\(servings)")
                 }
             }
-            Section("Ingredients") {
+            Section {
                 ForEach(Array(recipe.ingredients.enumerated()), id: \.offset) { _, ingredient in
                     Text(ingredient)
                 }
+            } header: {
+                Text("Ingredients").accessibilityAddTraits(.isHeader)
             }
-            Section("Steps") {
+            Section {
                 ForEach(Array(recipe.steps.enumerated()), id: \.offset) { index, step in
                     Text("\(index + 1). \(step)")
                 }
+            } header: {
+                Text("Steps").accessibilityAddTraits(.isHeader)
             }
         }
         .navigationTitle(recipe.title)
