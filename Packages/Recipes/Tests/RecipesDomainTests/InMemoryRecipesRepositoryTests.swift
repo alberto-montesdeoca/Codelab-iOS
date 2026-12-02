@@ -155,7 +155,8 @@ struct InMemoryRecipesRepositoryTests {
             servings: sample.servings,
             rating: sample.rating,
             isFavorite: true,
-            isUserCreated: sample.isUserCreated
+            isUserCreated: sample.isUserCreated,
+            notes: sample.notes
         ))
     }
 }

@@ -33,6 +33,7 @@ final class CookbookJourneyUITests: XCTestCase {
 
         XCTAssertTrue(app.navigationBars["Classic Margherita Pizza"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["Ingredients"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["A pizza stone gives the crust a crisper base."].exists)
     }
 
     /// Waits for the list to drop `element`, since filtering updates the rows asynchronously.

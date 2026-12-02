@@ -20,7 +20,8 @@ enum RecipeEntityMapper {
             servings: entity.servings,
             rating: entity.rating,
             isFavorite: entity.isFavorite,
-            isUserCreated: entity.isUserCreated
+            isUserCreated: entity.isUserCreated,
+            notes: entity.notes
         )
     }
 
@@ -38,11 +39,13 @@ enum RecipeEntityMapper {
             servings: recipe.servings,
             rating: recipe.rating,
             isFavorite: recipe.isFavorite,
-            isUserCreated: recipe.isUserCreated
+            isUserCreated: recipe.isUserCreated,
+            notes: recipe.notes
         )
     }
 
-    /// Copies the fields a server refresh owns from `recipe`, leaving the favourite flag alone.
+    /// Copies the fields a server refresh owns from `recipe`, leaving the favourite flag and the
+    /// notes alone.
     static func update(_ entity: RecipeEntity, from recipe: Recipe, cuisine: CuisineEntity) {
         entity.title = recipe.title
         entity.cuisine = cuisine

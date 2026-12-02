@@ -97,7 +97,8 @@ private extension Recipe {
             servings: servings,
             rating: rating,
             isFavorite: isFavorite,
-            isUserCreated: isUserCreated
+            isUserCreated: isUserCreated,
+            notes: notes
         )
     }
 }
