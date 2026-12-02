@@ -111,6 +111,19 @@ struct DefaultRecipesRepositoryTests {
     }
 
     @Test
+    func rejectsInvalidDraft() async throws {
+        let repository = try makeRepository(server: StubServer(total: 0))
+        let draft = RecipeDraft(title: "  ", minutes: 5, difficulty: .easy, ingredients: ["Bread"])
+
+        let error = await #expect(throws: RecipesError.self) {
+            try await repository.add(draft)
+        }
+
+        #expect(error == .invalidDraft)
+        #expect(await firstValue(of: repository).isEmpty)
+    }
+
+    @Test
     func aLyingTotalWithEmptyPagesStopsAndThrowsInvalidData() async throws {
         let server = StubServer(total: 50, available: 0)
         let repository = try makeRepository(server: server)

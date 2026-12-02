@@ -48,6 +48,7 @@ public actor InMemoryRecipesRepository: RecipesRepository {
     }
 
     public func add(_ draft: RecipeDraft) async throws -> Recipe {
+        guard draft.validation == .valid else { throw RecipesError.invalidDraft }
         let nextID = min(storage.keys.map(\.rawValue).min() ?? 0, 0) - 1
         let recipe = Recipe(
             id: RecipeID(rawValue: nextID),

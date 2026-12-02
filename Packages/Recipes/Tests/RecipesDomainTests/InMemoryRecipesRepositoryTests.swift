@@ -77,6 +77,21 @@ struct InMemoryRecipesRepositoryTests {
     }
 
     @Test
+    func rejectsInvalidDraft() async throws {
+        let repository = InMemoryRecipesRepository(recipes: [makeRecipe(id: 1, title: "Pizza")])
+        let draft = RecipeDraft(title: "  ", minutes: 5, difficulty: .easy, ingredients: ["Bread"])
+
+        let error = await #expect(throws: RecipesError.self) {
+            try await repository.add(draft)
+        }
+
+        #expect(error == .invalidDraft)
+        var iterator = repository.recipes().makeAsyncIterator()
+        let stored = await iterator.next()
+        #expect(stored?.map(\.title) == ["Pizza"])
+    }
+
+    @Test
     func refreshKeepsTheRecipes() async throws {
         let seeded = makeRecipe(id: 1, title: "Pizza")
         let repository = InMemoryRecipesRepository(recipes: [seeded])
