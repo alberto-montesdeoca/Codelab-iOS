@@ -7,6 +7,7 @@ let package = Package(
     products: [
         .library(name: "RecipesDomain", targets: ["RecipesDomain"]),
         .library(name: "RecipesData", targets: ["RecipesData"]),
+        .library(name: "RecipesPresentation", targets: ["RecipesPresentation"]),
     ],
     dependencies: [
         .package(path: "../APIClient"),
@@ -14,6 +15,11 @@ let package = Package(
     targets: [
         .target(name: "RecipesDomain"),
         .target(name: "RecipesData", dependencies: ["RecipesDomain", "APIClient"]),
+        .target(
+            name: "RecipesPresentation",
+            dependencies: ["RecipesDomain"],
+            swiftSettings: [.defaultIsolation(MainActor.self)]
+        ),
         .testTarget(name: "RecipesDomainTests", dependencies: ["RecipesDomain"]),
         .testTarget(name: "RecipesDataTests", dependencies: ["RecipesData", "RecipesDomain", "APIClient"]),
     ]
