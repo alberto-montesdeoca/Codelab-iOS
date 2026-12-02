@@ -58,9 +58,33 @@ import Testing
         #expect(error == .badStatus(500))
     }
 
-    @Test func throwsOfflineWhenThereIsNoConnection() async throws {
+    @Test(arguments: [200, 299])
+    func returnsTheBodyForSuccessStatusesAtTheBoundaries(status: Int) async throws {
+        let body = Data("ok".utf8)
+        let client = try APIClient(baseURL: baseURL, transport: { request in
+            (body, Self.response(for: request, status: status))
+        })
+
+        #expect(try await client.get(path: "/items") == body)
+    }
+
+    @Test(arguments: [300, 404])
+    func throwsBadStatusOutsideTheSuccessRange(status: Int) async throws {
+        let client = try APIClient(baseURL: baseURL, transport: { request in
+            (Data(), Self.response(for: request, status: status))
+        })
+
+        let error = await #expect(throws: APIError.self) {
+            try await client.get(path: "/items")
+        }
+
+        #expect(error == .badStatus(status))
+    }
+
+    @Test(arguments: [URLError.Code.notConnectedToInternet, .networkConnectionLost, .dataNotAllowed])
+    func throwsOfflineForConnectivityFailures(code: URLError.Code) async throws {
         let client = try APIClient(baseURL: baseURL, transport: { _ in
-            throw URLError(.notConnectedToInternet)
+            throw URLError(code)
         })
 
         let error = await #expect(throws: APIError.self) {
@@ -68,6 +92,18 @@ import Testing
         }
 
         #expect(error == .offline)
+    }
+
+    @Test func aTimeoutPropagatesUnchanged() async throws {
+        let client = try APIClient(baseURL: baseURL, transport: { _ in
+            throw URLError(.timedOut)
+        })
+
+        let error = await #expect(throws: URLError.self) {
+            try await client.get(path: "/items")
+        }
+
+        #expect(error?.code == .timedOut)
     }
 
     @Test func throwsInvalidResponseWhenTheResponseIsNotHTTP() async throws {

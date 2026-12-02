@@ -78,12 +78,13 @@ struct InMemoryRecipesRepositoryTests {
 
     @Test
     func refreshKeepsTheRecipes() async throws {
-        let repository = InMemoryRecipesRepository(recipes: [makeRecipe(id: 1, title: "Pizza")])
+        let seeded = makeRecipe(id: 1, title: "Pizza")
+        let repository = InMemoryRecipesRepository(recipes: [seeded])
 
         try await repository.refresh()
 
         let stored = try await repository.recipe(id: RecipeID(rawValue: 1))
-        #expect(stored != nil)
+        #expect(stored == seeded)
     }
 
     @Test

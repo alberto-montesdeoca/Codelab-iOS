@@ -49,6 +49,8 @@ public struct DefaultRecipesRepository: RecipesRepository {
             try await store.save(result.recipes)
         } catch is CancellationError {
             throw CancellationError()
+        } catch let error as URLError where error.code == .cancelled {
+            throw CancellationError()
         } catch {
             throw RecipesError(translating: error)
         }

@@ -1,10 +1,12 @@
 import Foundation
+import OSLog
 import RecipesDomain
 import SwiftData
 
 /// Reads and writes recipes in SwiftData and tells subscribers about every change.
 @ModelActor
 actor RecipesStore {
+    private static let logger = Logger(subsystem: "Recipes", category: "RecipesStore")
     private var continuations: [UUID: AsyncStream<[Recipe]>.Continuation] = [:]
 
     /// How many streams from `recipes()` are still alive.
@@ -21,6 +23,9 @@ actor RecipesStore {
         do {
             continuation.yield(try sortedRecipes())
         } catch {
+            // The stream's element type cannot carry an error, and the public repository
+            // contract is a non-throwing stream, so log the failure and finish the stream.
+            Self.logger.error("Could not read recipes: \(String(describing: error))")
             continuation.finish()
             continuations[subscriber] = nil
         }
@@ -52,8 +57,6 @@ actor RecipesStore {
                     if !entity.isUserCreated { entity.update(from: recipe, cuisine: cuisine) }
                 } else {
                     let entity = RecipeEntity(recipe, cuisine: cuisine)
-                    entity.isFavorite = false
-                    entity.isUserCreated = false
                     modelContext.insert(entity)
                     existing[recipe.id.rawValue] = entity
                 }

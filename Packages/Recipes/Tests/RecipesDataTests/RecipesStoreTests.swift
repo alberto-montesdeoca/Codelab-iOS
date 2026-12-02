@@ -165,7 +165,16 @@ struct RecipesStoreTests {
         let consumer = Task {
             for await _ in await store.recipes() {}
         }
-        while await store.subscriberCount == 0 { await Task.yield() }
+        var registered = false
+        for _ in 0..<100_000 {
+            if await store.subscriberCount > 0 { registered = true; break }
+            await Task.yield()
+        }
+        guard registered else {
+            consumer.cancel()
+            Issue.record("The consumer never registered as a subscriber")
+            return
+        }
         #expect(await store.subscriberCount == 1)
 
         consumer.cancel()

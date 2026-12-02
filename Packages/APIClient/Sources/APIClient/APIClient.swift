@@ -44,8 +44,7 @@ public struct APIClient: Sendable {
         if !queryItems.isEmpty {
             url.append(queryItems: queryItems)
         }
-        var request = URLRequest(url: url)
-        request.httpMethod = "GET"
+        let request = URLRequest(url: url)
 
         let data: Data
         let response: URLResponse

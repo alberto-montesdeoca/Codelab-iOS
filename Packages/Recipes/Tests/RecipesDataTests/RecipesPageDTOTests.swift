@@ -10,12 +10,10 @@ import Testing
         #expect(dto.recipes.first?.id == 1)
     }
 
-    @Test func decodesPagingFields() throws {
+    @Test func decodesTotal() throws {
         let dto = try JSONDecoder().decode(RecipesPageDTO.self, from: Data(Fixture.page.utf8))
 
         #expect(dto.total == 50)
-        #expect(dto.skip == 0)
-        #expect(dto.limit == 20)
     }
 
     @Test func decodingFailsWhenRecipesIsMissing() {

@@ -57,6 +57,60 @@ struct DefaultRecipesRepositoryTests {
     }
 
     @Test
+    func aCancelledURLSessionTaskSurfacesAsCancellationError() async throws {
+        let server = StubServer(total: 50, failingSkip: 0, failure: URLError(.cancelled))
+        let repository = try makeRepository(server: server)
+
+        await #expect(throws: CancellationError.self) {
+            try await repository.refresh()
+        }
+    }
+
+    @Test
+    func recipesStreamsTheStoredRecipes() async throws {
+        let store = try makeStore()
+        try await store.save([makeRecipe(id: 2, title: "Pizza"), makeRecipe(id: 1, title: "Aioli")])
+        let repository = try makeRepository(server: StubServer(total: 0), store: store)
+
+        #expect(await firstValue(of: repository).map(\.title) == ["Aioli", "Pizza"])
+    }
+
+    @Test
+    func recipeByIDReturnsTheStoredRecipeOrNil() async throws {
+        let store = try makeStore()
+        let stored = makeRecipe(id: 7, title: "Soup")
+        try await store.save([stored])
+        let repository = try makeRepository(server: StubServer(total: 0), store: store)
+
+        #expect(try await repository.recipe(id: RecipeID(rawValue: 7)) == stored)
+        #expect(try await repository.recipe(id: RecipeID(rawValue: 8)) == nil)
+    }
+
+    @Test
+    func setFavoriteMarksTheStoredRecipe() async throws {
+        let store = try makeStore()
+        try await store.save([makeRecipe(id: 1, title: "Soup")])
+        let repository = try makeRepository(server: StubServer(total: 0), store: store)
+
+        try await repository.setFavorite(true, for: RecipeID(rawValue: 1))
+
+        #expect(try await repository.recipe(id: RecipeID(rawValue: 1))?.isFavorite == true)
+    }
+
+    @Test
+    func addStoresAUserCreatedRecipeAndReturnsIt() async throws {
+        let repository = try makeRepository(server: StubServer(total: 0))
+        let draft = RecipeDraft(title: "Toast", minutes: 5, difficulty: .easy, ingredients: ["Bread"])
+
+        let added = try await repository.add(draft)
+
+        #expect(added.title == "Toast")
+        #expect(added.isUserCreated)
+        #expect(try await repository.recipe(id: added.id) == added)
+        #expect(await firstValue(of: repository).map(\.id) == [added.id])
+    }
+
+    @Test
     func aLyingTotalWithEmptyPagesStopsAndThrowsInvalidData() async throws {
         let server = StubServer(total: 50, available: 0)
         let repository = try makeRepository(server: server)
@@ -66,7 +120,7 @@ struct DefaultRecipesRepositoryTests {
         }
 
         #expect(error == .invalidData)
-        #expect(await server.skips.count <= 4)
+        #expect(await server.skips == [0])
     }
 
     @Test
