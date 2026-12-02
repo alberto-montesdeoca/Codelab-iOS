@@ -30,24 +30,29 @@ public struct RecipeDraft: Hashable, Sendable {
     public var validation: RecipeValidation {
         var issues: Set<RecipeValidationIssue> = []
 
-        let trimmedTitle = title.trimmingCharacters(in: .whitespacesAndNewlines)
+        let trimmedTitle = title.trimmed
         if trimmedTitle.isEmpty {
             issues.insert(.titleBlank)
         } else if trimmedTitle.count > Self.maxTitleLength {
             issues.insert(.titleTooLong)
         }
 
-        if !(minutes.map(Self.minutesRange.contains) ?? false) {
+        let minutesInRange = minutes.map { Self.minutesRange.contains($0) } == true
+        if !minutesInRange {
             issues.insert(.minutesOutOfRange)
         }
 
-        let hasIngredient = ingredients.contains {
-            !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-        }
+        let hasIngredient = ingredients.contains { !$0.trimmed.isEmpty }
         if !hasIngredient {
             issues.insert(.noIngredients)
         }
 
         return issues.isEmpty ? .valid : .invalid(issues)
+    }
+}
+
+extension String {
+    fileprivate var trimmed: String {
+        trimmingCharacters(in: .whitespacesAndNewlines)
     }
 }

@@ -13,7 +13,11 @@ struct RecipeDraftTests {
         ValidationCase("empty title", makeDraft(title: ""), .invalid([.titleBlank])),
         ValidationCase("spaces-only title", makeDraft(title: "   "), .invalid([.titleBlank])),
         ValidationCase("newline-only title", makeDraft(title: "\n"), .invalid([.titleBlank])),
-        ValidationCase("80-character title", makeDraft(title: String(repeating: "a", count: 80)), .valid),
+        ValidationCase(
+            "80-character title",
+            makeDraft(title: String(repeating: "a", count: 80)),
+            .valid
+        ),
         ValidationCase(
             "81-character title",
             makeDraft(title: String(repeating: "a", count: 81)),
@@ -30,8 +34,22 @@ struct RecipeDraftTests {
         ValidationCase("600 minutes", makeDraft(minutes: 600), .valid),
         ValidationCase("601 minutes", makeDraft(minutes: 601), .invalid([.minutesOutOfRange])),
         ValidationCase("no ingredients", makeDraft(ingredients: []), .invalid([.noIngredients])),
-        ValidationCase("only blank ingredients", makeDraft(ingredients: ["", "  "]), .invalid([.noIngredients])),
-        ValidationCase("one real ingredient among blanks", makeDraft(ingredients: ["", "Flour"]), .valid),
+        ValidationCase(
+            "only blank ingredients",
+            makeDraft(ingredients: ["", "  "]),
+            .invalid([.noIngredients])
+        ),
+        ValidationCase(
+            "only whitespace-control ingredients",
+            makeDraft(ingredients: ["\n", "\t"]),
+            .invalid([.noIngredients])
+        ),
+        ValidationCase(
+            "one real ingredient among blanks",
+            makeDraft(ingredients: ["", "Flour"]),
+            .valid
+        ),
+        ValidationCase("negative minutes", makeDraft(minutes: -1), .invalid([.minutesOutOfRange])),
     ])
     func validationReportsExactlyTheBrokenRules(_ testCase: ValidationCase) {
         #expect(testCase.draft.validation == testCase.expected)
