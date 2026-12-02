@@ -1,0 +1,61 @@
+import RecipesDomain
+import SwiftUI
+
+/// The recipe detail screen: connects `RecipeDetailViewModel` to the recipe's content.
+struct RecipeDetailView: View {
+    @State private var viewModel: RecipeDetailViewModel
+
+    init(id: RecipeID, repository: any RecipesRepository) {
+        _viewModel = State(initialValue: RecipeDetailViewModel(id: id, repository: repository))
+    }
+
+    var body: some View {
+        Group {
+            switch viewModel.state {
+            case .loading:
+                ProgressView("Loading recipe")
+            case .notFound:
+                ContentUnavailableView("Recipe not found", systemImage: "questionmark.circle")
+            case .loaded(let recipe):
+                RecipeDetailContentView(recipe: recipe)
+            }
+        }
+        #if os(iOS)
+        .navigationBarTitleDisplayMode(.inline)
+        #endif
+        .task { await viewModel.load() }
+    }
+}
+
+private struct RecipeDetailContentView: View {
+    let recipe: Recipe
+
+    var body: some View {
+        List {
+            Section {
+                LabeledContent("Cuisine", value: recipe.cuisine.name)
+                LabeledContent("Time", value: "\(recipe.totalMinutes) min")
+                if let servings = recipe.servings {
+                    LabeledContent("Servings", value: "\(servings)")
+                }
+            }
+            Section("Ingredients") {
+                ForEach(Array(recipe.ingredients.enumerated()), id: \.offset) { _, ingredient in
+                    Text(ingredient)
+                }
+            }
+            Section("Steps") {
+                ForEach(Array(recipe.steps.enumerated()), id: \.offset) { index, step in
+                    Text("\(index + 1). \(step)")
+                }
+            }
+        }
+        .navigationTitle(recipe.title)
+    }
+}
+
+#Preview {
+    NavigationStack {
+        RecipeDetailView(id: RecipeSamples.all[0].id, repository: InMemoryRecipesRepository())
+    }
+}
