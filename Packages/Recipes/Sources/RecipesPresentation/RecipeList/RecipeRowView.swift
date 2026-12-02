@@ -24,11 +24,16 @@ struct RecipeRowView: View {
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
             }
+            .accessibilityElement(children: .combine)
             Spacer()
             Button(action: onToggleFavorite) {
                 Image(systemName: recipe.isFavorite ? "star.fill" : "star")
+                    .accessibilityHidden(true)
             }
             .buttonStyle(.borderless)
+            .accessibilityLabel("Favourite, \(recipe.title)")
+            .accessibilityValue(recipe.isFavorite ? "On" : "Off")
+            .accessibilityAddTraits(.isToggle)
         }
     }
 
