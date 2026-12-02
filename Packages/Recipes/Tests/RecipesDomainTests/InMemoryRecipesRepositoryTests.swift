@@ -123,4 +123,39 @@ struct InMemoryRecipesRepositoryTests {
         #expect(!RecipeSamples.all.isEmpty)
         #expect(Set(RecipeSamples.all.map(\.id)).count == RecipeSamples.all.count)
     }
+
+    @Test
+    func uiTestFakeHoldsTheSamplesWithoutFavourites() async throws {
+        let repository = InMemoryRecipesRepository.uiTestFake()
+
+        var iterator = repository.recipes().makeAsyncIterator()
+        let stored = try #require(await iterator.next())
+
+        #expect(Set(stored.map(\.id)) == Set(RecipeSamples.all.map(\.id)))
+        #expect(stored.allSatisfy { !$0.isFavorite })
+    }
+
+    @Test
+    func setFavoriteKeepsEveryOtherField() async throws {
+        let sample = RecipeSamples.all[0]
+        let repository = InMemoryRecipesRepository(recipes: [sample])
+
+        try await repository.setFavorite(true, for: sample.id)
+
+        let stored = try #require(await repository.recipe(id: sample.id))
+        #expect(stored == Recipe(
+            id: sample.id,
+            title: sample.title,
+            cuisine: sample.cuisine,
+            totalMinutes: sample.totalMinutes,
+            difficulty: sample.difficulty,
+            ingredients: sample.ingredients,
+            steps: sample.steps,
+            imageURL: sample.imageURL,
+            servings: sample.servings,
+            rating: sample.rating,
+            isFavorite: true,
+            isUserCreated: sample.isUserCreated
+        ))
+    }
 }
