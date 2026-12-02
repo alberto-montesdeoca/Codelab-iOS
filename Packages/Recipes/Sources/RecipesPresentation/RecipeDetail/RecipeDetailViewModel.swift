@@ -7,8 +7,10 @@ enum RecipeDetailState: Equatable {
     case loading
     /// The recipe to show.
     case loaded(Recipe)
-    /// The id matches no stored recipe, or the lookup failed.
+    /// The id matches no stored recipe.
     case notFound
+    /// The lookup failed, so the screen offers Retry.
+    case failed(RecipesError)
 }
 
 /// Loads one recipe by id for the detail screen.
@@ -35,7 +37,13 @@ final class RecipeDetailViewModel {
                 state = .notFound
             }
         } catch {
-            state = .notFound
+            state = .failed(error as? RecipesError ?? .storage)
         }
+    }
+
+    /// Shows the loading state again and repeats the lookup.
+    func retry() async {
+        state = .loading
+        await load()
     }
 }

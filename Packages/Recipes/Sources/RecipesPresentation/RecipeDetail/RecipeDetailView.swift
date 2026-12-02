@@ -16,6 +16,14 @@ struct RecipeDetailView: View {
                 ProgressView("Loading recipe")
             case .notFound:
                 ContentUnavailableView("Recipe not found", systemImage: "questionmark.circle")
+            case .failed(let error):
+                ContentUnavailableView {
+                    Label("Could not load the recipe", systemImage: "exclamationmark.triangle")
+                } description: {
+                    Text(error.message)
+                } actions: {
+                    Button("Retry") { Task { await viewModel.retry() } }
+                }
             case .loaded(let recipe):
                 RecipeDetailContentView(recipe: recipe)
             }

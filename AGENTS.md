@@ -41,7 +41,7 @@ Packages/
         Models/                    Recipe, RecipeID, Cuisine, Difficulty, RecipeDraft, CookbookStats,
                                    RecipeSamples
         Repositories/              RecipesRepository, InMemoryRecipesRepository, RecipesError,
-                                   RecipeSettings
+                                   RecipeSettings, InMemoryRecipeSettings
         Validation/                RecipeValidation, RecipeValidationIssue
       RecipesData/                 DTOs, remote data source, SwiftData store, mappers, repository impl
         DataSources/               RecipesRemoteDataSource, UserDefaultsRecipeSettings
@@ -109,18 +109,15 @@ let package = Package(
     ],
     targets: [
         .target(name: "RecipesDomain"),
-        .target(
-            name: "RecipesData",
-            dependencies: ["RecipesDomain", "APIClient"]
-        ),
+        .target(name: "RecipesData", dependencies: ["RecipesDomain", "APIClient"]),
         .target(
             name: "RecipesPresentation",
             dependencies: ["RecipesDomain"],
             swiftSettings: [.defaultIsolation(MainActor.self)]
         ),
         .testTarget(name: "RecipesDomainTests", dependencies: ["RecipesDomain"]),
-        .testTarget(name: "RecipesDataTests", dependencies: ["RecipesData", "RecipesDomain"]),
-        .testTarget(name: "RecipesPresentationTests", dependencies: ["RecipesPresentation"]),
+        .testTarget(name: "RecipesPresentationTests", dependencies: ["RecipesPresentation", "RecipesDomain"]),
+        .testTarget(name: "RecipesDataTests", dependencies: ["RecipesData", "RecipesDomain", "APIClient"]),
     ]
 )
 ```
@@ -256,7 +253,7 @@ pull request.
 targets plus tests:
 
 - `RecipesDomain`: the models, `RecipesRepository`, `InMemoryRecipesRepository`,
-  `RecipesError`, `RecipeDraft`, `RecipeSettings`, and `RecipeSamples`, plus the domain
+  `RecipesError`, `RecipeDraft`, `RecipeSettings`, `InMemoryRecipeSettings`, and `RecipeSamples`, plus the domain
   logic: `RecipeDraft.validation` (typed `RecipeValidation` issues), `CookbookStats` (the
   header figures), and `add` throwing `RecipesError.invalidDraft` for an invalid draft.
 - `RecipesData`: the remote data source, DTOs, `RecipeMapper`, `RecipeEntityMapper`, the SwiftData schema, store,

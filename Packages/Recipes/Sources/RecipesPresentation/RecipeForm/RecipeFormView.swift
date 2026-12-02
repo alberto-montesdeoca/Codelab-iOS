@@ -41,7 +41,7 @@ struct RecipeFormView: View {
                 }
                 if let error = viewModel.saveError {
                     Section {
-                        Text(error.formMessage).foregroundStyle(.red)
+                        Text(error.message).foregroundStyle(.red)
                     }
                 }
             }
@@ -89,15 +89,6 @@ private extension RecipeValidationIssue {
         case .titleTooLong: "The title can have at most 80 characters."
         case .minutesOutOfRange: "Enter a time from 1 to 600 minutes."
         case .noIngredients: "Add at least one ingredient."
-        }
-    }
-}
-
-private extension RecipesError {
-    var formMessage: LocalizedStringKey {
-        switch self {
-        case .invalidDraft: "The recipe is not valid."
-        default: "The recipe could not be saved. Try again."
         }
     }
 }

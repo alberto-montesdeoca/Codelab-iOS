@@ -9,6 +9,7 @@ private actor FakeRecipesRepository: RecipesRepository {
     private let inner: InMemoryRecipesRepository
     private let counter = SubscriptionCounter()
     private var refreshError: RecipesError?
+    private var favoriteError: (any Error)?
     private(set) var refreshCount = 0
     private(set) var favoriteCalls: [FavoriteCall] = []
 
@@ -17,9 +18,10 @@ private actor FakeRecipesRepository: RecipesRepository {
         let id: RecipeID
     }
 
-    init(recipes: [Recipe], refreshError: RecipesError? = nil) {
+    init(recipes: [Recipe], refreshError: RecipesError? = nil, favoriteError: (any Error)? = nil) {
         inner = InMemoryRecipesRepository(recipes: recipes)
         self.refreshError = refreshError
+        self.favoriteError = favoriteError
     }
 
     nonisolated var subscriptionCount: Int { counter.value }
@@ -40,6 +42,7 @@ private actor FakeRecipesRepository: RecipesRepository {
 
     func setFavorite(_ isFavorite: Bool, for id: RecipeID) async throws {
         favoriteCalls.append(FavoriteCall(isFavorite: isFavorite, id: id))
+        if let favoriteError { throw favoriteError }
         try await inner.setFavorite(isFavorite, for: id)
     }
 
@@ -93,10 +96,14 @@ private let tart = recipe(3, "Tart", minutes: 60)
 /// Polls on the main actor until `condition` holds or two seconds pass.
 @MainActor
 private func waitUntil(_ condition: @MainActor () -> Bool) async {
-    for _ in 0..<200 where !condition() {
+    for _ in 0..<200 {
+        if condition() { return }
         try? await Task.sleep(for: .milliseconds(10))
     }
+    if !condition() { Issue.record("waitUntil timed out after two seconds") }
 }
+
+private struct UnrelatedError: Error {}
 
 @MainActor
 @Suite("RecipeListViewModel")
@@ -104,9 +111,11 @@ struct RecipeListViewModelTests {
     private func makeViewModel(
         recipes: [Recipe] = [pasta, soup, tart],
         refreshError: RecipesError? = nil,
+        favoriteError: (any Error)? = nil,
         favoritesOnly: Bool = false
     ) -> (RecipeListViewModel, FakeRecipesRepository, InMemoryRecipeSettings) {
-        let repository = FakeRecipesRepository(recipes: recipes, refreshError: refreshError)
+        let repository = FakeRecipesRepository(
+            recipes: recipes, refreshError: refreshError, favoriteError: favoriteError)
         let settings = InMemoryRecipeSettings(isFavoritesOnly: favoritesOnly)
         return (RecipeListViewModel(repository: repository, settings: settings), repository, settings)
     }
@@ -118,7 +127,7 @@ struct RecipeListViewModelTests {
     }
 
     @Test("shows the sorted recipes and the stats of all recipes after loading")
-    func contentAfterLoading() async throws {
+    func contentAfterLoading() async {
         let (viewModel, _, _) = makeViewModel()
         let task = Task { await viewModel.start() }
         defer { task.cancel() }
@@ -143,6 +152,42 @@ struct RecipeListViewModelTests {
 
         #expect(repository.subscriptionCount == 1)
         #expect(await repository.refreshCount == 2)
+    }
+
+    @Test("calling start twice subscribes once and refreshes once")
+    func startIsIdempotent() async {
+        let (viewModel, repository, _) = makeViewModel()
+        let first = Task { await viewModel.start() }
+        await waitUntil { viewModel.state != .loading }
+        first.cancel()
+        await first.value
+        let second = Task { await viewModel.start() }
+        await second.value
+
+        #expect(repository.subscriptionCount == 1)
+        #expect(await repository.refreshCount == 1)
+    }
+
+    @Test("a failing favourite toggle keeps the content and shows the storage banner",
+          arguments: [
+            (RecipesError.storage as any Error, RecipesError.storage),
+            (RecipesError.offline as any Error, RecipesError.offline),
+            (UnrelatedError() as any Error, RecipesError.storage),
+          ])
+    func toggleFavoriteFails(thrown: any Error, expected: RecipesError) async {
+        let (viewModel, _, _) = makeViewModel(favoriteError: thrown)
+        let task = Task { await viewModel.start() }
+        defer { task.cancel() }
+        await waitUntil { viewModel.state != .loading }
+
+        await viewModel.toggleFavorite(pasta)
+
+        guard case .content(let content) = viewModel.state else {
+            Issue.record("expected content, got \(viewModel.state)")
+            return
+        }
+        #expect(content.refreshError == expected)
+        #expect(content.recipes == [pasta, soup, tart])
     }
 
     @Test("fails with offline when the first load fails and nothing is stored")
@@ -230,7 +275,7 @@ struct RecipeListViewModelTests {
     }
 
     @Test("the filter keeps only favourites but the stats keep counting all recipes")
-    func filterChangesList() async throws {
+    func filterChangesList() async {
         let (viewModel, _, _) = makeViewModel()
         let task = Task { await viewModel.start() }
         defer { task.cancel() }

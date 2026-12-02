@@ -21,6 +21,8 @@ final class RecipeListViewModel {
     private var hasEmission = false
     private var outcome: RefreshOutcome = .pending
     private var favoritesOnly: Bool
+    private var hasStarted = false
+    private var subscription: Task<Void, Never>?
 
     /// Creates a view model over `repository`, reading the stored filter from `settings`.
     init(repository: any RecipesRepository, settings: any RecipeSettings) {
@@ -29,14 +31,21 @@ final class RecipeListViewModel {
         favoritesOnly = settings.isFavoritesOnly
     }
 
-    /// Subscribes to the recipes and refreshes once; returns when the task is cancelled.
+    /// Subscribes to the recipes and refreshes once; later calls do nothing.
+    ///
+    /// The subscription and the launch refresh outlive the calling task, so leaving the screen
+    /// and coming back neither refreshes nor subscribes again.
     func start() async {
+        guard !hasStarted else { return }
+        hasStarted = true
         let stream = repository.recipes()
-        async let launchRefresh: Void = refresh()
-        for await recipes in stream {
-            apply(recipes)
+        subscription = Task { [weak self] in
+            for await recipes in stream {
+                guard let self else { return }
+                apply(recipes)
+            }
         }
-        await launchRefresh
+        await Task { await refresh() }.value
     }
 
     /// Downloads the recipes again; a failure becomes a banner, or the failed state when nothing is stored.

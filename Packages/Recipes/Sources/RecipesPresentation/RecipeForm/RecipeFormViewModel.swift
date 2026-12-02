@@ -12,13 +12,13 @@ enum RecipeFormField: Hashable, CaseIterable {
 @Observable
 final class RecipeFormViewModel {
     /// The recipe's title as typed.
-    var title = "" { didSet { markEdited(.title) } }
+    var title = "" { didSet { editedFields.insert(.title) } }
     /// The total time as typed; anything that is not a whole number counts as missing.
-    var minutesText = "" { didSet { markEdited(.minutes) } }
+    var minutesText = "" { didSet { editedFields.insert(.minutes) } }
     /// How hard the recipe is.
     var difficulty: Difficulty = .easy
     /// The ingredients as typed, one per line.
-    var ingredientsText = "" { didSet { markEdited(.ingredients) } }
+    var ingredientsText = "" { didSet { editedFields.insert(.ingredients) } }
 
     /// The first field with an issue after a failed Save, in form order; `nil` otherwise.
     private(set) var firstInvalidField: RecipeFormField?
@@ -78,10 +78,6 @@ final class RecipeFormViewModel {
     private var currentIssues: Set<RecipeValidationIssue> {
         if case .invalid(let issues) = draft.validation { return issues }
         return []
-    }
-
-    private func markEdited(_ field: RecipeFormField) {
-        editedFields.insert(field)
     }
 
     private static func field(of issue: RecipeValidationIssue) -> RecipeFormField {
