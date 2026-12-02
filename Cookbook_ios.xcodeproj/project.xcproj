@@ -10,10 +10,20 @@
       "Base",
     ],
   },
+  "packages": [
+    {
+      "kind": "local",
+      "path": "Packages/Recipes",
+    }, {
+      "kind": "local",
+      "path": "Packages/APIClient",
+    },
+  ],
   "files": [
     { "kind": "folder", "path": "Cookbook_ios", "target-membership": [ "Cookbook_ios" ] },
     { "kind": "folder", "path": "Cookbook_iosTests", "target-membership": [ "Cookbook_iosTests" ] },
     { "kind": "folder", "path": "Cookbook_iosUITests", "target-membership": [ "Cookbook_iosUITests" ] },
+    { "kind": "group", "name": "Frameworks" },
     {
       "kind": "group",
       "name": "Products",
@@ -34,6 +44,18 @@
         "compile-sources",
         "frameworks",
         "resources",
+      ],
+      "package-product-members": [
+        {
+          "product-name": "RecipesData",
+          "build-phase": { "build-phase": "frameworks" },
+        }, {
+          "product-name": "RecipesDomain",
+          "build-phase": { "build-phase": "frameworks" },
+        }, {
+          "product-name": "RecipesPresentation",
+          "build-phase": { "build-phase": "frameworks" },
+        },
       ],
       "build-settings": {
         "ASSETCATALOG_COMPILER_APPICON_NAME": "AppIcon",
@@ -84,6 +106,17 @@
         "compile-sources",
         "frameworks",
         "resources",
+      ],
+      "package-product-members": [
+        {
+          "package": "Recipes",
+          "product-name": "RecipesData",
+          "build-phase": { "build-phase": "frameworks" },
+        }, {
+          "package": "Recipes",
+          "product-name": "RecipesDomain",
+          "build-phase": { "build-phase": "frameworks" },
+        },
       ],
       "build-settings": {
         "BUNDLE_LOADER": "$(TEST_HOST)",
