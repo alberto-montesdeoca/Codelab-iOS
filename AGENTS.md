@@ -28,7 +28,7 @@ Cookbook_ios/                      App target: composition root only
     Cookbook_iosApp.swift          @main, builds the dependency graph
     AppDependencies.swift          creates repositories, injects them into features
 Cookbook_iosTests/                 App-level tests (need a simulator)
-Cookbook_iosUITests/               UI tests
+Cookbook_iosUITests/               UI tests: favourite-filter-detail journey, list accessibility audit
 Packages/
   APIClient/                       Shared: generic HTTP, knows nothing about recipes
     Package.swift
@@ -38,7 +38,8 @@ Packages/
     Package.swift
     Sources/
       RecipesDomain/               Models, repository protocols, business rules
-        Models/                    Recipe, RecipeID, Cuisine, Difficulty, RecipeDraft, CookbookStats,
+        Models/                    Recipe (with optional notes), RecipeID, Cuisine, Difficulty,
+                                   RecipeDraft, CookbookStats,
                                    RecipeSamples
         Repositories/              RecipesRepository, InMemoryRecipesRepository, RecipesError,
                                    RecipeSettings, InMemoryRecipeSettings
@@ -48,7 +49,9 @@ Packages/
         DTOs/                      RecipeDTO, RecipesPageDTO
         Errors/                    RecipesErrorMapper
         Mappers/                   RecipeMapper
-        Persistence/               RecipesSchemaV1, RecipesStore, RecipesContainer, RecipeEntityMapper
+        Persistence/               RecipesSchemaV1 (frozen), RecipesSchemaV2 (current),
+                                   RecipesMigrationPlan, RecipesStore, RecipesContainer,
+                                   RecipeEntityMapper
         Repositories/              DefaultRecipesRepository (with its live factory)
       RecipesPresentation/         SwiftUI views and view models
         RecipesRootView.swift      Public entry view: NavigationSplitView over list and detail
@@ -238,7 +241,21 @@ swift test --package-path Packages/APIClient
 xcodebuild test -project Cookbook_ios.xcodeproj -scheme Cookbook_ios \
   -destination 'platform=iOS Simulator,name=iPhone 17,OS=latest' \
   -only-testing:Cookbook_iosTests -quiet
+
+# UI tests: launch the app with -UITestFake (in-memory fake, no network or database)
+xcodebuild test -project Cookbook_ios.xcodeproj -scheme Cookbook_ios \
+  -destination 'platform=iOS Simulator,name=iPhone 17,OS=latest' \
+  -only-testing:Cookbook_iosUITests -quiet
 ```
+
+Use a simulator name that exists on your machine (`xcrun simctl list devices available`). After
+changing a package, if `xcodebuild test` reports a missing member of a package type, run
+`xcodebuild build` once with the same destination and test again: the first test build can
+use a stale package module.
+
+UI tests find elements by visible text or accessibility label, never by an accessibility
+identifier. A favourite button is a toggle, so XCUITest exposes it as a switch. A list row's
+text is one combined element: match it with `label BEGINSWITH "<title>,"`.
 
 Run package tests first; they give feedback in seconds. Run the app tests before you open a
 pull request.
@@ -270,7 +287,12 @@ targets plus tests:
   header figures), and `add` throwing `RecipesError.invalidDraft` for an invalid draft.
 - `RecipesData`: the remote data source, DTOs, `RecipeMapper`, `RecipeEntityMapper`, the SwiftData schema, store,
   and container factory, `DefaultRecipesRepository`, `RecipesErrorMapper`, and
-  `UserDefaultsRecipeSettings`.
+  `UserDefaultsRecipeSettings`. The SwiftData schema is versioned: `RecipesSchemaV1` is frozen
+  (never edit it), `RecipesSchemaV2` adds the optional `notes`, and `RecipesMigrationPlan` holds
+  one lightweight stage. Every store goes through `makeRecipesContainer`, which passes the plan.
+  A new schema change adds `RecipesSchemaV3`, a stage, and a migration test that opens a real
+  on-disk store (an in-memory store never migrates). Nothing in the app writes `notes` yet; the
+  detail screen shows it when present.
 - `RecipesDomainTests` and `RecipesDataTests` cover them.
 
 - `RecipesPresentation`: `RecipesRootView` (the public entry, which takes a repository and
@@ -284,8 +306,8 @@ targets plus tests:
 The app target links the `Recipes` and `APIClient` packages. `Cookbook_iosApp` builds
 `AppDependencies`, which is the only file that names `DefaultRecipesRepository` and injects
 the repository and `UserDefaultsRecipeSettings` into `RecipesRootView`. In DEBUG builds,
-the launch argument `-UITestFake` makes `AppDependencies` use `InMemoryRecipesRepository`
-and `InMemoryRecipeSettings` instead, so UI tests and previews need no network or database.
+the launch argument `-UITestFake` makes `AppDependencies` use `InMemoryRecipesRepository.uiTestFake()`
+(the samples with no favourites) and `InMemoryRecipeSettings` instead, so UI tests and previews need no network or database.
 Release builds compile that branch out. Swapping the real repository for the fake is a
 change in `AppDependencies.init(arguments:)` only.
 
