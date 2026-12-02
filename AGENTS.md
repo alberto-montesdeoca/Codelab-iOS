@@ -51,13 +51,15 @@ Packages/
         Persistence/               RecipesSchemaV1, RecipesStore, RecipesContainer, RecipeEntityMapper
         Repositories/              DefaultRecipesRepository (with its live factory)
       RecipesPresentation/         SwiftUI views and view models
-        RecipeList/RecipeListView.swift
-        RecipeList/RecipeListViewModel.swift
-        RecipeDetail/...
+        RecipesRootView.swift      Public entry view: NavigationSplitView over list and detail
+        RecipeList/                RecipeListView, RecipeListContentView, RecipeRowView,
+                                   RecipeListViewModel, RecipeListState
+        RecipeDetail/              RecipeDetailView, RecipeDetailViewModel
+        RecipeForm/                RecipeFormView, RecipeFormViewModel
     Tests/
       RecipesDomainTests/
       RecipesDataTests/
-      RecipesPresentationTests/    (arrives with the presentation plan)
+      RecipesPresentationTests/    View model tests (list, detail, form)
 docs/plan/                         Implementation plans (/plan, /build)
 ```
 
@@ -127,8 +129,8 @@ let package = Package(
   no simulator.
 - Only the presentation target defaults to `MainActor`. Domain and Data stay nonisolated, so
   decoding and networking run off the main actor.
-- Add the package to the Xcode project once (File > Add Package Dependencies > Add Local),
-  and link the products the app needs.
+- The package is already added to the Xcode project as a local package, and the app links
+  its products (`RecipesData`, `RecipesPresentation`, and the domain they bring).
 - Mark only what other targets use as `public`. Everything else stays `internal`.
 
 ## Layer conventions
@@ -262,10 +264,20 @@ targets plus tests:
   `UserDefaultsRecipeSettings`.
 - `RecipesDomainTests` and `RecipesDataTests` cover them.
 
-`RecipesPresentation` arrives with the presentation plan. New domain, data, and
-presentation code goes straight into the package.
+- `RecipesPresentation`: `RecipesRootView` (the public entry, which takes a repository and
+  settings behind their domain protocols) and one folder per screen, each with a view and an
+  `@Observable` view model: the list (stats header, favourites filter, refresh banner, Add
+  button), the detail, and the new-recipe form (shown as a sheet from the list). The list
+  content view renders values and callbacks only and carries the list previews. It imports
+  only `RecipesDomain`, never the data layer, and defaults to `MainActor`.
+- `RecipesDomainTests`, `RecipesDataTests`, and `RecipesPresentationTests` cover them.
 
-The app target does not link the packages yet. Add it to the Xcode project (see "Local
-package manifest") when the app first injects a repository, which matches the "Wire the
-dependencies" task of the codelab practice. Until then, package tests run with
-`swift test` only.
+The app target links the `Recipes` and `APIClient` packages. `Cookbook_iosApp` builds
+`AppDependencies`, which is the only file that names `DefaultRecipesRepository` and injects
+the repository and `UserDefaultsRecipeSettings` into `RecipesRootView`. In DEBUG builds,
+the launch argument `-UITestFake` makes `AppDependencies` use `InMemoryRecipesRepository`
+and `InMemoryRecipeSettings` instead, so UI tests and previews need no network or database.
+Release builds compile that branch out. Swapping the real repository for the fake is a
+change in `AppDependencies.init(arguments:)` only.
+
+New domain, data, and presentation code goes straight into the package.
