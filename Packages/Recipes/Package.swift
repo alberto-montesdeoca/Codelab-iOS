@@ -5,10 +5,12 @@ let package = Package(
     name: "Recipes",
     platforms: [.iOS(.v17), .macOS(.v14)],
     products: [
+        .library(name: "RecipesDomain", targets: ["RecipesDomain"]),
         .library(name: "RecipesData", targets: ["RecipesData"]),
     ],
     targets: [
-        .target(name: "RecipesData"),
-        .testTarget(name: "RecipesDataTests", dependencies: ["RecipesData"]),
+        .target(name: "RecipesDomain"),
+        .target(name: "RecipesData", dependencies: ["RecipesDomain"]),
+        .testTarget(name: "RecipesDataTests", dependencies: ["RecipesData", "RecipesDomain"]),
     ]
 )
