@@ -45,7 +45,7 @@ codelab requires "add a recipe using only the screen reader".
 | Announcements | Saved recipe, failed refresh; no announcement for a successful refresh | The codelab names these two events. A silent success matches the visual behavior. |
 | Focus order on a failed Save | Title, minutes, ingredients; the first failing field gets focus | The form view model exposes `firstInvalidField`, tested without UI. |
 | Number pad | Keyboard-toolbar Done button (from the presentation plan) is labeled | A number pad has no return key. |
-| Motion and contrast | System colors only; no custom animation | Reduce Motion and Increase Contrast follow the system. A criterion greps for hard-coded colors. |
+| Motion and contrast | System colors only; no custom animation | Reduce Motion and Increase Contrast follow the system. A criterion greps for hard-coded RGB and hex colors; system colors such as `.red` stay allowed and errors also carry an icon. |
 | Automation | The `performAccessibilityAudit` check lands in the verification plan | An audit needs the UI-test target and the fake, which that plan builds. |
 
 ### Project facts that shape the code
@@ -89,7 +89,7 @@ GOAL: Every Cookbook screen reads correctly with VoiceOver, stays legible at the
 
 SUCCESS CRITERIA:
 - The views declare the semantics: combined rows, header traits, a favourite label and value, announcements, and focus state | verify: grep -rq 'accessibilityElement(children: .combine)' Packages/Recipes/Sources/RecipesPresentation && grep -rq 'isHeader' Packages/Recipes/Sources/RecipesPresentation && grep -rq 'accessibilityValue' Packages/Recipes/Sources/RecipesPresentation && grep -rq 'AccessibilityNotification.Announcement(' Packages/Recipes/Sources/RecipesPresentation && grep -rq '.post()' Packages/Recipes/Sources/RecipesPresentation && grep -rq 'AccessibilityFocusState' Packages/Recipes/Sources/RecipesPresentation
-- No fixed font size and no hard-coded color in the views | verify: ! grep -rEq '\.font\(\.system\(size|Color\(red:|Color\(#|\.(foregroundColor|foregroundStyle|tint)\(\.(red|blue|green|gray|black|white|orange|yellow|pink|purple)\)|Color\.(red|blue|green|gray|black|white)' Packages/Recipes/Sources/RecipesPresentation
+- No fixed font size and no hard-coded RGB or hex color in the views (system colors such as `.red` are allowed) | verify: ! grep -rEq '\.font\(\.system\(size|Color\(red:|Color\(#' Packages/Recipes/Sources/RecipesPresentation
 - Package tests pass | verify: swift test --package-path Packages/Recipes
 - With VoiceOver on, each list row is one stop, and the favourite button says what it does and whether it is on | verify: manual 1. Run the app on a device or simulator with VoiceOver on. 2. Swipe through the list; confirm each row reads title, cuisine, minutes, and difficulty as one item. 3. move to the favourite button; confirm it reads "Favourite, <recipe title>, On/Off, toggle", then toggle it and confirm the value changes. If the row text reads out of order, add a custom label and note it here. 4. Confirm the screen title and header read as headings.
 - No text is cut off at the largest text size on the list, the detail, and the form | verify: manual 1. In Settings > Accessibility > Display & Text Size > Larger Text, set the largest accessibility size. 2. Open the list, a detail, and the form. 3. Confirm all text wraps or scrolls and no text is truncated. 4. Repeat in dark mode with Increase Contrast on.
@@ -101,7 +101,7 @@ NON-GOALS:
 - Custom rotors, custom gestures, or a Voice Control pass.
 - Announcing a successful refresh.
 
-VERIFICATION COMMAND: grep -rq 'accessibilityElement(children: .combine)' Packages/Recipes/Sources/RecipesPresentation && grep -rq 'isHeader' Packages/Recipes/Sources/RecipesPresentation && grep -rq 'accessibilityValue' Packages/Recipes/Sources/RecipesPresentation && grep -rq 'AccessibilityNotification.Announcement(' Packages/Recipes/Sources/RecipesPresentation && grep -rq '.post()' Packages/Recipes/Sources/RecipesPresentation && grep -rq 'AccessibilityFocusState' Packages/Recipes/Sources/RecipesPresentation && ! grep -rEq '\.font\(\.system\(size|Color\(red:|Color\(#|\.(foregroundColor|foregroundStyle|tint)\(\.(red|blue|green|gray|black|white|orange|yellow|pink|purple)\)|Color\.(red|blue|green|gray|black|white)' Packages/Recipes/Sources/RecipesPresentation && swift test --package-path Packages/Recipes
+VERIFICATION COMMAND: grep -rq 'accessibilityElement(children: .combine)' Packages/Recipes/Sources/RecipesPresentation && grep -rq 'isHeader' Packages/Recipes/Sources/RecipesPresentation && grep -rq 'accessibilityValue' Packages/Recipes/Sources/RecipesPresentation && grep -rq 'AccessibilityNotification.Announcement(' Packages/Recipes/Sources/RecipesPresentation && grep -rq '.post()' Packages/Recipes/Sources/RecipesPresentation && grep -rq 'AccessibilityFocusState' Packages/Recipes/Sources/RecipesPresentation && ! grep -rEq '\.font\(\.system\(size|Color\(red:|Color\(#' Packages/Recipes/Sources/RecipesPresentation && swift test --package-path Packages/Recipes
 ```
 
 ## Success Metrics

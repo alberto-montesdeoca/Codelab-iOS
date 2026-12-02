@@ -36,8 +36,8 @@ struct RecipeListContentView: View {
             }
         }
         .onChange(of: refreshFailure) { _, failure in
-            if failure != nil {
-                AccessibilityNotification.Announcement("Couldn't refresh recipes").post()
+            if let failure {
+                AccessibilityNotification.Announcement(failure.text).post()
             }
         }
     }
@@ -97,7 +97,9 @@ private struct RefreshBannerView: View {
                 Text(error.message)
             } icon: {
                 Image(systemName: "exclamationmark.triangle")
+                    .accessibilityHidden(true)
             }
+            .foregroundStyle(.red)
             if !dynamicTypeSize.isAccessibilitySize { Spacer() }
             Button("Dismiss", action: onDismiss)
                 .buttonStyle(.borderless)
@@ -129,7 +131,6 @@ private struct StatsHeaderView: View {
             Text(title).font(.caption).foregroundStyle(.secondary)
         }
         .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(.isHeader)
     }
 }
 
@@ -165,3 +166,7 @@ private func previewScreen(_ state: RecipeListState) -> some View {
 #Preview("Content") { previewScreen(previewContent(RecipeSamples.all, refreshError: .offline)) }
 #Preview("Empty") { previewScreen(previewContent([], favoritesOnly: true)) }
 #Preview("Error") { previewScreen(.failed(.offline)) }
+#Preview("Largest text") {
+    previewScreen(previewContent(RecipeSamples.all, refreshError: .offline))
+        .environment(\.dynamicTypeSize, .accessibility5)
+}

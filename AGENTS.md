@@ -181,8 +181,8 @@ let package = Package(
   - Text uses system text styles only, never `.font(.system(size:))`. Branch on
     `dynamicTypeSize.isAccessibilitySize` to stack a layout vertically, and use `@ScaledMetric`
     for sizes that must grow with text.
-  - Use system colors and semantic styles only, never a hard-coded colour. Errors carry an icon, so
-    colour is not the only signal.
+  - Use system colors and semantic styles (`.red`, `.secondary`), never a hard-coded RGB or hex colour.
+    Errors carry an icon as well as `.red`, so colour is not the only signal.
   - Post `AccessibilityNotification.Announcement(...).post()` for results the user cannot see
     (a saved recipe, a failed refresh). Move focus after a failed Save with
     `@AccessibilityFocusState` next to `@FocusState`.

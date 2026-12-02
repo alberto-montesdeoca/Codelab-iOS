@@ -15,13 +15,15 @@ struct RecipeFormView: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section("Title") {
+                Section {
                     TextField("Title", text: $viewModel.title)
                         .focused($focus, equals: .title)
                         .accessibilityFocused($screenReaderFocus, equals: .title)
                     issueText(for: .title)
+                } header: {
+                    Text("Title").accessibilityAddTraits(.isHeader)
                 }
-                Section("Time") {
+                Section {
                     TextField("Minutes", text: $viewModel.minutesText)
                         #if os(iOS)
                         .keyboardType(.numberPad)
@@ -29,17 +31,23 @@ struct RecipeFormView: View {
                         .focused($focus, equals: .minutes)
                         .accessibilityFocused($screenReaderFocus, equals: .minutes)
                     issueText(for: .minutes)
+                } header: {
+                    Text("Time").accessibilityAddTraits(.isHeader)
                 }
-                Section("Difficulty") {
+                Section {
                     difficultyPicker
+                } header: {
+                    Text("Difficulty").accessibilityAddTraits(.isHeader)
                 }
-                Section("Ingredients, one per line") {
+                Section {
                     TextEditor(text: $viewModel.ingredientsText)
                         .frame(minHeight: editorMinHeight)
                         .accessibilityLabel("Ingredients")
                         .focused($focus, equals: .ingredients)
                         .accessibilityFocused($screenReaderFocus, equals: .ingredients)
                     issueText(for: .ingredients)
+                } header: {
+                    Text("Ingredients, one per line").accessibilityAddTraits(.isHeader)
                 }
                 if let error = viewModel.saveError {
                     Section {
@@ -47,7 +55,9 @@ struct RecipeFormView: View {
                             Text(error.message)
                         } icon: {
                             Image(systemName: "exclamationmark.triangle")
+                                .accessibilityHidden(true)
                         }
+                        .foregroundStyle(.red)
                     }
                 }
             }
@@ -77,6 +87,9 @@ struct RecipeFormView: View {
         } else {
             focus = viewModel.firstInvalidField
             screenReaderFocus = viewModel.firstInvalidField
+            if let error = viewModel.saveError {
+                AccessibilityNotification.Announcement(error.text).post()
+            }
         }
     }
 
@@ -102,8 +115,10 @@ struct RecipeFormView: View {
                 Text(issue.message)
             } icon: {
                 Image(systemName: "exclamationmark.circle")
+                    .accessibilityHidden(true)
             }
             .font(.footnote)
+            .foregroundStyle(.red)
         }
     }
 }
@@ -125,4 +140,13 @@ private extension RecipeValidationIssue {
         onCancel: {},
         onSaved: {}
     )
+}
+
+#Preview("Largest text") {
+    RecipeFormView(
+        viewModel: RecipeFormViewModel(repository: InMemoryRecipesRepository()),
+        onCancel: {},
+        onSaved: {}
+    )
+    .environment(\.dynamicTypeSize, .accessibility5)
 }
