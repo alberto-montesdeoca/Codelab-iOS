@@ -32,20 +32,22 @@ Cookbook_iosUITests/               UI tests
 Packages/
   APIClient/                       Shared: generic HTTP, knows nothing about recipes
     Package.swift
-    Sources/APIClient/
+    Sources/APIClient/             APIClient (HTTPS-only GET), APIError
     Tests/APIClientTests/
   Recipes/                         Feature package: one target per layer
     Package.swift
     Sources/
       RecipesDomain/               Models, repository protocols, business rules
-        Models/Recipe.swift
-        Repositories/RecipesRepository.swift
-      RecipesData/                 DTOs, remote data source, mappers, repository impl
-        DataSources/RecipesRemoteDataSource.swift
-        DTOs/RecipeDTO.swift
-        DTOs/RecipesPageDTO.swift
-        Mappers/RecipeMapper.swift
-        Repositories/DefaultRecipesRepository.swift
+        Models/                    Recipe, RecipeID, Cuisine, Difficulty, RecipeDraft, RecipeSamples
+        Repositories/              RecipesRepository, InMemoryRecipesRepository, RecipesError,
+                                   RecipeSettings
+      RecipesData/                 DTOs, remote data source, SwiftData store, mappers, repository impl
+        DataSources/               RecipesRemoteDataSource, UserDefaultsRecipeSettings
+        DTOs/                      RecipeDTO, RecipesPageDTO
+        Errors/                    RecipesErrorMapper
+        Mappers/                   RecipeMapper
+        Persistence/               RecipesSchemaV1, RecipesStore, RecipesContainer, RecipeEntityMapper
+        Repositories/              DefaultRecipesRepository (with its live factory)
       RecipesPresentation/         SwiftUI views and view models
         RecipeList/RecipeListView.swift
         RecipeList/RecipeListViewModel.swift
@@ -53,7 +55,7 @@ Packages/
     Tests/
       RecipesDomainTests/
       RecipesDataTests/
-      RecipesPresentationTests/
+      RecipesPresentationTests/    (arrives with the presentation plan)
 docs/plan/                         Implementation plans (/plan, /build)
 ```
 
@@ -68,7 +70,7 @@ Dependencies point one way. `Domain` sits at the bottom and imports no other lay
 |--------|---------------|
 | `Cookbook_ios` (app) | any feature target, any shared package |
 | `RecipesDomain` | Foundation, shared packages, other features' `*Domain` |
-| `RecipesData` | its own `RecipesDomain`, other features' `*Domain`, shared packages (`APIClient`) |
+| `RecipesData` | its own `RecipesDomain`, other features' `*Domain`, shared packages (`APIClient`), SwiftData (system framework) |
 | `RecipesPresentation` | its own `RecipesDomain`, other features' `*Domain` and `*Presentation`, shared packages |
 | `APIClient` (shared) | other shared packages, external packages |
 
@@ -246,13 +248,20 @@ pull request.
 
 ## Current state and migration
 
-`Packages/Recipes` holds two targets: `RecipesDomain` (the recipe models) and `RecipesData`
-(the recipe DTOs and `RecipeMapper`, with their tests in `RecipesDataTests`).
-`RecipesPresentation` and `Packages/APIClient` arrive with the plans that fill them, and
-`RecipesDomainTests` arrives when a domain type gains logic of its own. New domain, data,
-and presentation code goes straight into the package.
+`Packages/APIClient` exists (`APIClient`, `APIError`). `Packages/Recipes` holds two
+targets plus tests:
 
-The app target does not link the package yet. Add it to the Xcode project (see "Local
+- `RecipesDomain`: the models, `RecipesRepository`, `InMemoryRecipesRepository`,
+  `RecipesError`, `RecipeDraft`, `RecipeSettings`, and `RecipeSamples`.
+- `RecipesData`: the remote data source, DTOs, `RecipeMapper`, `RecipeEntityMapper`, the SwiftData schema, store,
+  and container factory, `DefaultRecipesRepository`, `RecipesErrorMapper`, and
+  `UserDefaultsRecipeSettings`.
+- `RecipesDomainTests` and `RecipesDataTests` cover them.
+
+`RecipesPresentation` arrives with the presentation plan. New domain, data, and
+presentation code goes straight into the package.
+
+The app target does not link the packages yet. Add it to the Xcode project (see "Local
 package manifest") when the app first injects a repository, which matches the "Wire the
 dependencies" task of the codelab practice. Until then, package tests run with
 `swift test` only.
