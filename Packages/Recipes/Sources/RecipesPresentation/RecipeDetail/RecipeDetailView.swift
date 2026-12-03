@@ -61,13 +61,29 @@ private struct RecipeDetailContentView: View {
             } header: {
                 Text("Steps").accessibilityAddTraits(.isHeader)
             }
+            if let notes = recipe.notes {
+                Section {
+                    Text(notes)
+                } header: {
+                    Text("Notes").accessibilityAddTraits(.isHeader)
+                }
+            }
         }
         .navigationTitle(recipe.title)
     }
 }
 
-#Preview {
+#Preview("With notes") {
     NavigationStack {
         RecipeDetailView(id: RecipeSamples.all[0].id, repository: InMemoryRecipesRepository())
+    }
+}
+
+#Preview("Without notes") {
+    NavigationStack {
+        RecipeDetailView(
+            id: RecipeSamples.all.first { $0.notes == nil }?.id ?? RecipeSamples.all[0].id,
+            repository: InMemoryRecipesRepository()
+        )
     }
 }

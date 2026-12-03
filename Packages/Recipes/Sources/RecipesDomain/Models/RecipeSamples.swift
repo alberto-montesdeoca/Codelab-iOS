@@ -14,7 +14,8 @@ public enum RecipeSamples {
             steps: ["Preheat the oven.", "Roll out the dough and add the toppings.", "Bake until golden."],
             imageURL: URL(string: "https://cdn.dummyjson.com/recipe-images/1.webp"),
             servings: 4,
-            rating: 4.6
+            rating: 4.6,
+            notes: "A pizza stone gives the crust a crisper base."
         ),
         Recipe(
             id: RecipeID(rawValue: 2),

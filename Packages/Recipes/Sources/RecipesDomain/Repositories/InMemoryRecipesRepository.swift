@@ -12,6 +12,12 @@ public actor InMemoryRecipesRepository: RecipesRepository {
         storage = Dictionary(recipes.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
     }
 
+    /// A repository for UI tests: the sample recipes with none marked as a favourite, so a test
+    /// starts from a known state and chooses its own favourites.
+    public static func uiTestFake() -> InMemoryRecipesRepository {
+        InMemoryRecipesRepository(recipes: RecipeSamples.all.map { $0.settingFavorite(false) })
+    }
+
     public nonisolated func recipes() -> AsyncStream<[Recipe]> {
         let (stream, continuation) = AsyncStream.makeStream(of: [Recipe].self)
         let subscriber = UUID()
@@ -30,20 +36,7 @@ public actor InMemoryRecipesRepository: RecipesRepository {
 
     public func setFavorite(_ isFavorite: Bool, for id: RecipeID) async throws {
         guard let recipe = storage[id] else { return }
-        storage[id] = Recipe(
-            id: recipe.id,
-            title: recipe.title,
-            cuisine: recipe.cuisine,
-            totalMinutes: recipe.totalMinutes,
-            difficulty: recipe.difficulty,
-            ingredients: recipe.ingredients,
-            steps: recipe.steps,
-            imageURL: recipe.imageURL,
-            servings: recipe.servings,
-            rating: recipe.rating,
-            isFavorite: isFavorite,
-            isUserCreated: recipe.isUserCreated
-        )
+        storage[id] = recipe.settingFavorite(isFavorite)
         publish()
     }
 
@@ -86,5 +79,26 @@ public actor InMemoryRecipesRepository: RecipesRepository {
 
     private func sortedRecipes() -> [Recipe] {
         storage.values.sorted { ($0.title, $0.id.rawValue) < ($1.title, $1.id.rawValue) }
+    }
+}
+
+private extension Recipe {
+    /// A copy of the recipe with only `isFavorite` changed.
+    func settingFavorite(_ isFavorite: Bool) -> Recipe {
+        Recipe(
+            id: id,
+            title: title,
+            cuisine: cuisine,
+            totalMinutes: totalMinutes,
+            difficulty: difficulty,
+            ingredients: ingredients,
+            steps: steps,
+            imageURL: imageURL,
+            servings: servings,
+            rating: rating,
+            isFavorite: isFavorite,
+            isUserCreated: isUserCreated,
+            notes: notes
+        )
     }
 }

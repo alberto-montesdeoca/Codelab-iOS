@@ -20,7 +20,7 @@ struct AppDependencies {
     init(arguments: [String] = ProcessInfo.processInfo.arguments) throws {
         #if DEBUG
         if arguments.contains(Self.fakeLaunchArgument) {
-            repository = InMemoryRecipesRepository()
+            repository = InMemoryRecipesRepository.uiTestFake()
             settings = InMemoryRecipeSettings()
             return
         }

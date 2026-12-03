@@ -64,6 +64,23 @@ struct RecipesStoreTests {
     }
 
     @Test
+    func notesSurviveSavingTheServerBatchAgain() async throws {
+        let store = try makeStore()
+        let withNotes = Recipe(
+            id: RecipeID(rawValue: 1), title: "Pizza", cuisine: Cuisine(name: "Italian"),
+            totalMinutes: 30, difficulty: .easy, ingredients: ["Flour"], steps: ["Mix"],
+            imageURL: nil, servings: 2, rating: 4.5, notes: "Use a stone."
+        )
+        try await store.save([withNotes])
+
+        try await store.save([makeRecipe(id: 1, title: "Pizza Margherita")])
+
+        let recipe = try #require(try await store.recipe(id: RecipeID(rawValue: 1)))
+        #expect(recipe.notes == "Use a stone.")
+        #expect(recipe.title == "Pizza Margherita")
+    }
+
+    @Test
     func settingFavouriteToFalseClearsIt() async throws {
         let store = try makeStore()
         try await store.save([makeRecipe(id: 1, title: "Pizza")])

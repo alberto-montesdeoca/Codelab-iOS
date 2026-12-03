@@ -62,7 +62,3 @@ enum RecipesSchemaV1: VersionedSchema {
         }
     }
 }
-
-typealias CurrentSchema = RecipesSchemaV1
-typealias CuisineEntity = CurrentSchema.CuisineEntity
-typealias RecipeEntity = CurrentSchema.RecipeEntity
