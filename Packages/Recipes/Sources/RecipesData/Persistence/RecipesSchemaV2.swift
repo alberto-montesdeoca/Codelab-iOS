@@ -1,7 +1,7 @@
 import Foundation
 import SwiftData
 
-/// The second version, which adds the optional `notes` to `RecipeEntity`; of the recipes store schema.
+/// The second version of the recipes store schema; it adds the optional `notes` to `RecipeEntity`.
 enum RecipesSchemaV2: VersionedSchema {
     static var versionIdentifier: Schema.Version { Schema.Version(2, 0, 0) }
 

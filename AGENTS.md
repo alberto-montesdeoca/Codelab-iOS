@@ -169,7 +169,7 @@ let package = Package(
   ```swift
   enum RecipeListState: Equatable {
       case loading
-      case loaded([Recipe])
+      case content(RecipeListContent)
       case failed(RecipesError)
   }
   ```
@@ -289,7 +289,8 @@ targets plus tests:
   and container factory, `DefaultRecipesRepository`, `RecipesErrorMapper`, and
   `UserDefaultsRecipeSettings`. The SwiftData schema is versioned: `RecipesSchemaV1` is frozen
   (never edit it), `RecipesSchemaV2` adds the optional `notes`, and `RecipesMigrationPlan` holds
-  one lightweight stage. Every store goes through `makeRecipesContainer`, which passes the plan.
+  one lightweight stage. Every app store goes through `makeRecipesContainer`, which passes the plan; the v1 fixture in
+  `RecipesMigrationTests` is the one exception.
   A new schema change adds `RecipesSchemaV3`, a stage, and a migration test that opens a real
   on-disk store (an in-memory store never migrates). Nothing in the app writes `notes` yet; the
   detail screen shows it when present.

@@ -113,8 +113,8 @@ xcodebuild test -project Cookbook_ios.xcodeproj -scheme Cookbook_ios \
   -only-testing:Cookbook_iosUITests -quiet
 ```
 
-The migration tests open a real on-disk v1 store with the v2 schema, so they cover released
-databases (`RecipesMigrationTests`).
+The migration tests (`RecipesMigrationTests`) write an on-disk store with the frozen v1 schema,
+then open it with v2 and the migration plan, which exercises the real migration path.
 
 Tests use [Swift Testing](https://developer.apple.com/documentation/testing) (`@Test`,
 `#expect`). Work is test-first: red, green, refactor.

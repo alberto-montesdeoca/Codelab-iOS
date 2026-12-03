@@ -81,6 +81,9 @@ private struct RecipeDetailContentView: View {
 
 #Preview("Without notes") {
     NavigationStack {
-        RecipeDetailView(id: RecipeSamples.all[2].id, repository: InMemoryRecipesRepository())
+        RecipeDetailView(
+            id: RecipeSamples.all.first { $0.notes == nil }?.id ?? RecipeSamples.all[0].id,
+            repository: InMemoryRecipesRepository()
+        )
     }
 }
