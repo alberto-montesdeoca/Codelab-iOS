@@ -53,22 +53,24 @@ jobs:
         run: |
           name=$(xcrun simctl list devices available | grep -oE 'iPhone [0-9]+( Pro)? \(' | sed 's/ ($//' | sort -uV | tail -1)
           echo "DESTINATION=platform=iOS Simulator,name=$name" >> "$GITHUB_ENV"
+      - name: Boot the simulator
+        run: |
+          name="${DESTINATION#*name=}"
+          time xcrun simctl bootstatus "$name" -b
       - name: Build
         run: |
           xcodebuild build-for-testing -project Cookbook_ios.xcodeproj -scheme Cookbook_ios \
             -destination "$DESTINATION" -quiet
-      - name: Unit tests
+      - name: Unit and UI tests
         run: |
           xcodebuild test-without-building -project Cookbook_ios.xcodeproj -scheme Cookbook_ios \
-            -destination "$DESTINATION" -only-testing:Cookbook_iosTests -quiet
-      - name: UI tests
-        run: |
-          xcodebuild test-without-building -project Cookbook_ios.xcodeproj -scheme Cookbook_ios \
-            -destination "$DESTINATION" -only-testing:Cookbook_iosUITests \
-            -resultBundlePath UITests.xcresult -quiet
-      - name: Upload UI test results
+            -destination "$DESTINATION" \
+            -only-testing:Cookbook_iosTests -only-testing:Cookbook_iosUITests \
+            -parallel-testing-enabled NO -disable-concurrent-destination-testing \
+            -resultBundlePath AppTests.xcresult -quiet
+      - name: Upload test results
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: ui-test-results
-          path: UITests.xcresult
+          name: app-test-results
+          path: AppTests.xcresult
