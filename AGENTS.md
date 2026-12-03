@@ -264,6 +264,8 @@ pull request.
 
 - Follow the [Swift API Design Guidelines](https://www.swift.org/documentation/api-design-guidelines/).
 - Types are `UpperCamelCase`; one primary type per file, and the file is named after it.
+  File names never contain `+`: an extension file is named after the type it extends plus its purpose
+  (`RecipesErrorMessage.swift`, not `RecipesError+Message.swift`).
 - Suffix by role: `…DTO`, `…Repository`, `…DataSource`, `…Mapper`, `…View`, `…ViewModel`.
 - No force unwraps (`!`) or `try!` in production code.
 - Prefer `let`, value types, and `final class` when a reference type is needed.
