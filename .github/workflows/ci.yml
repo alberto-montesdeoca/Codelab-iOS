@@ -33,7 +33,7 @@ jobs:
 
   packages:
     name: Package tests
-    runs-on: macos-latest
+    runs-on: xcode-27
     steps:
       - uses: actions/checkout@v4
       - name: Select Xcode 27
@@ -43,7 +43,7 @@ jobs:
 
   app:
     name: App and UI tests
-    runs-on: macos-latest
+    runs-on: xcode-27
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
